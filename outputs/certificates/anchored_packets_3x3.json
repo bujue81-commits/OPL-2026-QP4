@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "even_rows": 3,
+  "max_distinct_tags": 3,
+  "scope": "finite support model, with the odd anchor reservoir suppressed",
+  "checks": {
+    "support_families": 19,
+    "packets": 1539,
+    "block_checks": 12312,
+    "replayable_blocks": 3828,
+    "anchored_packet_checks": 249,
+    "mandatory_anchor_cases": 84,
+    "one_anchor_per_packet_checks": 168
+  },
+  "nonreplayable_block_with_empty_common_support": {
+    "supports_by_tag": [
+      [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ]
+    ],
+    "deleted_block": [
+      0,
+      1
+    ],
+    "common_support": []
+  }
+}
