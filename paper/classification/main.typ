@@ -168,6 +168,8 @@ $ "II" (5), quad "AEI" (44), quad "AFE" (1), quad
 
 #sec[3][十三个存在型第四层等价类] <sigma-lower>
 
+经典层数相同的两个模式，为什么会有不同的多一度？以给出数值流上界的见证为例。在足够晚的位置写入一个大数，就能推翻反向程序给出的上界，而程序读过的输入却丝毫未变。困难在于，这一改动也可能使反向程序收到的目标见证失效。下面几项证明的共同思路是保留程序已经读过的有限多个答案，再把其余部分补成有效的目标见证。哪些答案能够保留，取决于目标的量词结构。
+
 本节为便于讨论全零序列，默认以矩阵项为零作为原子条件。逐位取反即可与第 1 节的约定互换。根据函数可实现性的定义，在已知外层选择后，末端全称的见证可从输入逐项恢复，末端存在的见证可搜索恢复。以下省略这些可恢复字段。假设归约存在时，记实例映射为 $eta$，正向、反向程序为 $U,V$。计算有限多个自然数输出只需读有限个原始坐标和见证坐标。冻结计算是指保留所有这些读取值。#cite(3)#cite(2)
 
 以下使用空量词插入、$I,F$ 展开为 $A E,E A$，以及相邻相同普通量词吸收。任意后缀 $Q$ 上，$E Q scripts(<=)_m I Q$、$A Q scripts(<=)_m F Q$ 可用复制实现。把编号 $⟨i,u⟩$ 的行做成第 $i$ 行的副本。给定存在选择，可在每个下界之后使用一个副本。给定全称见证，可在所有副本上重用。反过来，从无限选择器中取一个副本即可还原存在选择。从余有限见证中可为每个原行寻找过截点的副本。这些操作保留后缀见证。共同左前缀可按 文献#cite(3)的引理 2.23 加在归约两边。特别地，$"EFF" scripts(equiv)_m "EAF"$。一向展开第一个 $F$ 并合并相邻的 $E$，另一向复制 $A$。#cite(3)
@@ -227,6 +229,8 @@ $
 #mark[命题 3.5]$"FAFA" scripts(≰)_m "FIA"$，且 $"FAEA" scripts(≰)_m "FIFA"$。
 
 #pf 称第一种为上界型，第二种为选行型。上界型的源见证 $(s,g)$ 对 $n>=s$ 给出各数值流 $x(n,m,dot)$ 的界 $g(n,m)$。选行型的源见证 $(s,g)$ 对所有 $n>=s,m,t$ 认证 $x(n,m,g(n,m),t)=0$。两种目标都有一个外截点 $a$，并在每个 $j>=a$ 的块给出无界行选择器。选行型的目标另给每个选中行的 $"FA"$ 截点。
+
+我们要用两份源见证。第一份迫使反向程序对某个块 $n$ 作出回答。第二份从块 $n$ 之后开始，因此即使改动这个块，它的像仍能提供有效的尾部。困难在于，第二份像的截点可能比第一份更晚，两者之间便留下有限多个尚未覆盖的目标块。引理 3.1 正是用来填补这段空缺的。
 
 在零输入 $x_0$ 上取 $w_0=(0,g_0)$。冻结含 $g_0$ 的一个完整基本柱，使其中各 $(0,g)$ 的正向截点同为 $a_0$。记 $w_0$ 的完整目标见证为 $alpha_0$。它的反向外截点为 $s$，计算会读取有限字段集 $K_0$，复合字段按整对计。选 $n>=s$，再取源见证 $w_1=(n+1,g_1)$，其目标见证为 $beta_1$，截点为 $a_1$。它可承受任何只在源块 $n$ 发生的改动。
 
@@ -530,9 +534,11 @@ $ y(⟨n,i⟩,t)=1 quad <==> quad forall u<=t space x(n,i,u)=0 . $
 
 
 #sec[][核验与范围]
-#link("https://github.com/bujue81-commits/OPL-2026-QP4/tree/4760261/outputs")[配套代码]的版本为 4760261。运行 #raw("python outputs/pattern_search.py --check") 可对照枚举出的归约图核验保存的路径。附录使用 terminal 规则组，它已给出三个上界。再加入第 2 节的迟到正例归约，划分保持不变。不可归约性均另有数学证明。
+附录所用的归约路径见配套仓库#cite(4)。取提交 #raw("a54a680")，在仓库根目录用 Lean 4.19.0 和 Python 运行 #raw("python outputs/check_lean.py")，即可核对第 2 节的五组归约图并编译 Lean 证明。附录采用 terminal 规则组。加入迟到正例归约后，划分保持不变。
 
-Lean 4.19.0 文件 QuantifierPatterns.lean 与 SparseSeparation.lean 核验了部分论证，包括有限语法计算和第 5 节分离定理的选择函数版本#cite(4)。其中的定理 #text(size:10pt)[#raw("ife_not_le_ii")] 说明，在每行均有截点的子域上，不存在满足要求且由有限局部信息决定的双向变换。形式化证明选用稀疏行序列来替代第 5.3 节的有限极大集，并在语义检验中使用了经典选择。可计算输入版本所需的有限记录检验见本文第 5.4 节的纸笔证明。形式化也验证了命题 #thm("5.2") 的选择函数变换。完整分类仍是纸笔证明。
+形式化需要区分两个问题。给定本文列出的规则，相互可推导的模式有多少类？这些类是否恰好对应可实现性归约下的等价类？对于第一个问题，Lean 已验证任意长度的第四层模式的三项计数和第 6 节的四组分裂。证明构造了一个有限有序代数，使每条规则都成立，同时区分各个代表。即使中间模式超出第四层，这个论证仍然有效。
+
+对于第二个问题，Lean 在局部见证模型中验证了十三项不可归约性。从预言机程序导出这些模型所需的条件，以及证明全部正向规则在原始语义下成立，仍依靠纸笔论证。特别地，$"IFE" scripts(≰)_m "II"$ 的形式化证明使用全部布尔矩阵组成的空间。只要求程序在可计算输入上正确时，需要第 5.4 节的有效构造。
 
 #mark[人工智能辅助说明]本研究在探索证明思路、核查候选论证、编写 Lean 形式化代码及起草和修订论文时，广泛使用了 OpenAI Codex。
 
@@ -572,5 +578,5 @@ table.hline())
 #bib(1)[G. Barmpalias, S. Gao, J. He, T. Kihara, A. Nies, T. Slaman, C.-M. Tran, D. Turetsky, P. Welch, L. Yu, and H. Zhang. Open problems in mathematical logic. #link("https://arxiv.org/abs/2608.26628v2")[arXiv:2608.26628v2], 2026.] <bib1>
 #bib(2)[T. Kihara. Many-one reducibility with realizability. #link("https://arxiv.org/abs/2403.16027v2")[arXiv:2403.16027v2], 2024.] <bib2>
 #bib(3)[T. Kihara. The arithmetical hierarchy: a realizability-theoretic perspective. #link("https://arxiv.org/abs/2410.15795v1")[arXiv:2410.15795v1], 2024.] <bib3>
-#bib(4)[OPL-2026-QP4. 配套形式化，SparseSeparation.lean，Lean 4.19.0，提交 4760261。#link("https://github.com/bujue81-commits/OPL-2026-QP4/blob/4760261/outputs/SparseSeparation.lean")[GitHub 仓库]。] <bib4>
+#bib(4)[OPL-2026-QP4. 配套代码与 Lean 4.19.0 证明，提交 a54a680。#link("https://github.com/bujue81-commits/OPL-2026-QP4/tree/a54a680/outputs")[GitHub 仓库]。] <bib4>
 #bib(5)[G. Glowacki, T. Kihara and K. Takayanagi. The fourth level of the realizability-theoretic arithmetical hierarchy. #link("https://www.math.mi.i.nagoya-u.ac.jp/~kihara/paper.html")[Kihara 的论文目录]列为准备中。] <bib5>

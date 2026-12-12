@@ -11,4 +11,4 @@ Suggested primary category
 math.LO
 
 Comments
-22 pages. Includes an appendix of representatives and links to partial Lean formalizations.
+22 pages. Includes a lookup table and a link to Lean proofs of the rule-system counts and local witness obstructions.

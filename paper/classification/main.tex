@@ -262,6 +262,15 @@ Each normalized word has a certified path in both directions to its representati
 \section{Thirteen distinct existential fourth-level classes}
 \label{sec:sigma-lower}
 
+Why can two patterns of the same classical level fail to be equivalent?
+Consider a witness that specifies a bound on a stream. A single late
+entry can invalidate that bound without changing anything the reverse
+transformation has read. The difficulty is that the same entry may
+also invalidate the target witness supplied to that transformation.
+In the arguments below we keep the finitely many answers already read
+and rebuild the rest of the target witness. The form of the target
+quantifiers determines which answers we can keep.
+
 In this section we take zero as the accepting bit unless specified otherwise. Bitwise complementation converts this convention to that of Section~1. In
 the witness descriptions below, deterministic witness components are
 omitted. For example, the witness for a final universal quantifier is
@@ -532,6 +541,14 @@ $x(n,m,g(n,m),t)=0$ for all $n\ge s,m,t$. The target witness has an
 outer cutoff $a$ and an unbounded row selector in each block
 $j\ge a$. In the choice case the target additionally gives an inner
 $\mathsf{FA}$ cutoff for each selected row.
+
+We will use two source witnesses for different purposes. The first
+forces the reverse transformation to answer a question about a block
+$n$. The second starts beyond $n$, so its image can supply a valid
+tail even after we change that block. There is one catch. The second
+image may start later than the first, leaving a finite interval of
+target blocks uncovered. This is where we need
+Lemma~\ref{lem:sigma-free}.
 
 On the zero input $x_0$ fix a witness $w_0=(0,g_0)$, and a full
 cylinder of $g$ around $g_0$ on which the forward cutoff of $(0,g)$
@@ -1440,26 +1457,29 @@ involution preserving di-many-one equivalence and interchanging
 
 
 \section*{Verification and scope}
-The finite classification can be reproduced with
-\href{https://github.com/bujue81-commits/OPL-2026-QP4/tree/4760261/outputs}{the accompanying code}
-at commit \texttt{4760261}. Running \texttt{python outputs/pattern\_search.py --check}
-checks the stored paths against the enumerated rule graphs.
-The appendix uses the \texttt{terminal} graph, which already gives
-all three upper bounds. The additional delayed-positive rule of
-Section~2 gives the same partition. None of the nonreductions is
-inferred from absence of a path.
+The companion repository \cite{lean} contains the reduction paths
+used in the appendix. To reproduce the checks at commit
+\texttt{a54a680}, run \texttt{python outputs/check\_lean.py} from
+the repository root with Lean~4.19.0. The script checks the five
+graphs of Section~2 and compiles the Lean proofs. The appendix uses
+the \texttt{terminal} graph. Adding the delayed-positive rule leaves
+the partition unchanged.
 
-The Lean~4.19.0 files \texttt{QuantifierPatterns.lean} and
-\texttt{SparseSeparation.lean} verify parts of the argument, including
-finite syntax calculations and a selector version of the separation
-in Section~5. The theorem \texttt{ife\_not\_le\_ii} rules out locally determined
-transformations on the subdomain where every row has a cutoff.
-The formal proof uses a sparse sequence of rows in place of the
-finite maximal set of Subsection~\ref{sec:selection}. It also uses
-classical choice for a semantic test. The effective test by finite
-transcripts in Subsection~\ref{sec:construction}, needed for the
-computable-input theorem, is proved here on paper. The development
-also verifies the selector maps in Proposition~\ref{prop:easy}. The full classification is a paper proof.
+The formalization distinguishes two questions. How many classes do
+the stated rules generate? Do these classes coincide with the degrees
+of realizability-theoretic reducibility? For the first question,
+Lean verifies the three counts for words of arbitrary length at level
+four, including the four splits in Section~6. A finite ordered algebra
+validates every rule and separates the representatives. This rules out
+derivations even if intermediate words leave the fourth level.
+
+For the second question, Lean verifies thirteen obstructions in local
+witness models. The passage from oracle programs to these models and
+the semantic justification of the full set of positive rules remain
+part of the paper proof. In particular, the formal argument for
+\(\IFE\nleqm\II\) uses the full space of Boolean arrays. The
+computable-input result relies on the effective construction in
+Subsection~\ref{sec:construction}.
 
 \paragraph{Disclosure of AI assistance.}
 OpenAI Codex was used extensively in developing the proof, exploring
@@ -1522,9 +1542,10 @@ T.~Kihara.
 \newblock \href{https://arxiv.org/abs/2410.15795v1}{arXiv:2410.15795v1}, 2024.
 
 \bibitem{lean}
-\emph{OPL-2026-QP4}, companion Lean formalization,
-\texttt{SparseSeparation.lean}, Lean~4.19.0, commit \texttt{4760261}.
-\newblock \href{https://github.com/bujue81-commits/OPL-2026-QP4/blob/4760261/outputs/SparseSeparation.lean}{GitHub: bujue81-commits/OPL-2026-QP4}.
+\emph{OPL-2026-QP4}, companion code and Lean~4.19.0 proofs,
+commit \texttt{a54a680}.
+\newblock \href{https://github.com/bujue81-commits/OPL-2026-QP4/tree/a54a680/outputs}{GitHub: bujue81-commits/OPL-2026-QP4}.
+
 \bibitem{related}
 G.~Glowacki, T.~Kihara and K.~Takayanagi.
 The fourth level of the realizability-theoretic arithmetical hierarchy.
