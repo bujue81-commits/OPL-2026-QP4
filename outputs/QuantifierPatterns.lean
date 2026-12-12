@@ -1354,3 +1354,132 @@ theorem existsTraceWithoutSpuriousLabels (traces : List (List Nat)) (bad : List 
     · exact ⟨first, List.mem_cons_self, fun k hk hb => dirty ⟨k, hk, hb⟩⟩
 
 end QP4
+namespace QP4
+
+/- T101. Keep one distinguished row intact. On other rows late hits
+   satisfy even the unverified cutoff answers in a syntactic trace. -/
+def repairOffRow (x : Nat → Nat → Nat → Bool) (n last a i t : Nat) : Bool :=
+  if a = n ∨ t ≤ last then x a i t else true
+
+theorem repairOffRow_fixed (x : Nat → Nat → Nat → Bool) (n last a i t : Nat)
+    (seen : t ≤ last) : repairOffRow x n last a i t = x a i t := by
+  simp [repairOffRow, seen]
+
+theorem repairOffRow_tail (x : Nat → Nat → Nat → Bool) (n last a b : Nat) :
+    rowTail (repairOffRow x n last) a b ↔ (a = n → rowTail x a b) := by
+  by_cases eq : a = n
+  · simp [rowTail, repairOffRow, eq]
+  · constructor
+    · exact fun _ h => False.elim (eq h)
+    · intro _ i _
+      exact ⟨last + 1, by simp [repairOffRow, eq]⟩
+
+/-- A disjoint family of forward records isolates the one label that
+    cannot be replaced by an arbitrary syntactic record avoiding n. -/
+theorem isolateReadLabel (labels : List Nat) (uses : Nat → Nat → Prop) (n : Nat)
+    (apart : ∀ k ∈ labels, ∀ j ∈ labels, uses k n → uses j n → k = j)
+    (needed : ∃ k ∈ labels, uses k n) :
+    ∃ k ∈ labels, uses k n ∧ ∀ j ∈ labels, j ≠ k → ¬ uses j n := by
+  obtain ⟨k, hk, hn⟩ := needed
+  exact ⟨k, hk, hn, fun j hj diff used => diff (apart j hj k hk used hn)⟩
+
+/-- A finite obstruction to pairwise disjoint supports gives a finite
+    hitting set when the chosen family is maximal among nonempty supports. -/
+theorem unionHitsRemaining (chosen : List Nat) (rows : Nat → List Nat)
+    (bad : Nat → Prop)
+    (maximal : ∀ k, bad k → k ∉ chosen →
+      ¬ (∀ j ∈ chosen, ∀ n ∈ rows k, n ∉ rows j)) :
+    ∀ k, bad k → k ∉ chosen → ∃ n ∈ rows k, n ∈ chosen.flatMap rows := by
+  intro k hk fresh
+  apply Classical.byContradiction
+  intro miss
+  exact maximal k hk fresh (fun j hj n hn shared =>
+    miss ⟨n, hn, List.mem_flatMap.mpr ⟨j, hj, shared⟩⟩)
+
+/-- T102. The freshly selected petal distinguishes rows with a shared core. -/
+theorem distinctPetalRows (core : List Nat) (a b : Nat)
+    (fresh : a ∉ core) (different : a ≠ b) :
+    ¬ (∀ n, n ∈ a :: core ↔ n ∈ b :: core) := by
+  intro same
+  have mem := (same a).mp List.mem_cons_self
+  simp [different, fresh] at mem
+
+/-- Interpret a packed row by simultaneous finite-search deadlines. -/
+def packedRow (x : Nat → Nat → Nat → Bool) (rows : List Nat) (i t : Nat) : Prop :=
+  ∀ a ∈ rows, ∃ s ≤ t, x a i s = true
+
+theorem packedRow_hits (x : Nat → Nat → Nat → Bool) (rows : List Nat) (i : Nat) :
+    (∃ t, packedRow x rows i t) ↔ ∀ a ∈ rows, ∃ s, x a i s = true := by
+  constructor
+  · rintro ⟨t, hit⟩ a ha
+    obtain ⟨s, _, found⟩ := hit a ha
+    exact ⟨s, found⟩
+  · induction rows with
+    | nil => exact fun _ => ⟨0, by simp [packedRow]⟩
+    | cons a tail ih =>
+      intro allHit
+      obtain ⟨s, hs⟩ := allHit a List.mem_cons_self
+      obtain ⟨t, rest⟩ := ih (fun j hj => allHit j (List.mem_cons_of_mem a hj))
+      refine ⟨max s t, ?_⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with same | member
+      · subst j
+        exact ⟨s, Nat.le_max_left _ _, hs⟩
+      · obtain ⟨v, bound, hv⟩ := rest j member
+        exact ⟨v, Nat.le_trans bound (Nat.le_max_right _ _), hv⟩
+
+theorem packedRow_tail (x : Nat → Nat → Nat → Bool) (rows : List Nat) (b : Nat) :
+    (∀ i, b ≤ i → ∃ t, packedRow x rows i t) ↔ ∀ a ∈ rows, rowTail x a b := by
+  constructor
+  · exact fun tail a ha i hi => (packedRow_hits x rows i).mp (tail i hi) a ha
+  · exact fun tail i hi => (packedRow_hits x rows i).mpr (fun a ha => tail a ha i hi)
+
+theorem restoreTaggedCutoff (x : Nat → Nat → Nat → Bool) (n b c : Nat)
+    (tail : rowTail x n c) :
+    rowTail x n b ↔ ∀ i, b ≤ i → i < c → ∃ t, x n i t = true := by
+  constructor
+  · exact fun valid i hi _ => valid i hi
+  · intro checked i hi
+    by_cases small : i < c
+    · exact checked i hi small
+    · exact tail i (Nat.le_of_not_lt small)
+
+end QP4
+
+namespace QP4
+
+/-- The containment test needs only one initial support and a finite
+    collection of positive witnesses (membership or an avoiding record). -/
+theorem mandatoryContainment (record : List Nat → Prop) (start : List Nat)
+    (first : record start) (budget : Nat → Prop) :
+    (∀ n, (∀ s, record s → n ∈ s) → budget n) ↔
+      ∀ n ∈ start, budget n ∨ ∃ s, record s ∧ n ∉ s := by
+  constructor
+  · intro included n _
+    by_cases avoid : ∃ s, record s ∧ n ∉ s
+    · exact Or.inr avoid
+    · exact Or.inl (included n (fun s hs => Classical.byContradiction
+        (fun absent => avoid ⟨s, hs, absent⟩)))
+  · intro test n mandatory
+    rcases test n (mandatory start first) with good | ⟨s, hs, absent⟩
+    · exact good
+    · exact False.elim (absent (mandatory s hs))
+
+/-- T103: adding the first supports for small labels to a row budget
+    forces both the label and some mandatory row above that budget. -/
+theorem simultaneousEscape (k bound : Nat) (mandatory certified budget : Nat → Prop)
+    (escape : ¬ (∀ n, mandatory n → budget n))
+    (low : ∀ n, n ≤ bound → budget n)
+    (small : k ≤ bound → ∀ n, mandatory n → budget n)
+    (cap : ∀ n, certified n → n ≤ bound) :
+    bound < k ∧ ∃ n, mandatory n ∧ ¬ certified n ∧ bound < n := by
+  refine ⟨Nat.lt_of_not_ge (fun h => escape (small h)), ?_⟩
+  apply Classical.byContradiction
+  intro none
+  apply escape
+  intro n hn
+  by_cases within : n ≤ bound
+  · exact low n within
+  · exact False.elim (none ⟨n, hn, fun h => within (cap n h), Nat.lt_of_not_ge within⟩)
+
+end QP4
