@@ -2,11 +2,17 @@
 
 本仓库收集对 Takayuki Kihara 提出的第四层量词模式分类问题的研究笔记、证明、Lean 形式化与可复现的计算证书。原题询问三种等价类的数目。本项目研究稿给出三个计数，已做项目内复核，尚待外部同行审查，未确认发表优先性。[Problem 3.1 原文](https://arxiv.org/pdf/2608.26628v2#page=7) · [Kihara 的定义与第三层分类](https://arxiv.org/abs/2410.15795)
 
+**完整论文 · Chenchen Liu**　[中文版 PDF](paper/classification/QP4-Liu-zh.pdf) · [English PDF](paper/classification/QP4-Liu.pdf) · [LaTeX](paper/classification/main.tex) · [Typst](paper/classification/main.typ)
+
+**Lean 4.19**　[验证范围与证明索引](outputs/verification.md) · [无条件的形式系统计数](outputs/RuleAlgebra.lean) · [四组分裂与等价判定](outputs/Splitting.lean) · [语义接口与集成定理](outputs/Verification.lean)
+
 | 第四层模式 | 项目结论 | 依据 |
 | --- | --- | --- |
 | Σ⁰₄，多一等价（≡ₘ） | 13 类 | [代表清单与最后两项分离](outputs/sigma4_final_separations.md) |
 | Π⁰₄，多一等价（≡ₘ） | 6 类 | [最后一对的分离与六类计数](outputs/pi4_final_separation.md) |
 | Σ⁰₄，双多一等价（≡dm） | 17 类 | [13 个普通类内部的双等价类分布](outputs/sigma4_final_separations.md) |
+
+Lean 已无条件证明本仓库规则系统中相互可推导的类数为 13、6、17，并验证对偶侧的双多一类数为 17。13 项局部分离均有独立的见证模型证明。要在 Lean 中获得 Kihara 原始语义下的计数，还需验证正向规则的语义可靠性，并从预言机程序导出局部转换接口。论文给出纸笔论证。
 
 **最后一对的分离为 `II <ₘ IFE`。** 记 `I` 为“有无穷多个”，`F` 为“除有限多个外都”，`E` 为“存在”。`IFE` 的见证须给出无界多条成功行，并为每条选中的行给出有效截点。[T104](outputs/pi4_final_separation.md) 用可移动空位构造一张可计算矩阵，再把见证限制到稀疏行集，证明任何候选反向程序都会与正向程序冲突。证明允许两台程序随时读取原输入。
 
@@ -23,13 +29,11 @@
 
 ## 复现
 
-从仓库根目录运行下列命令。整理此版本时使用 Python 3.12 和 Lean 4.19.0。两份 Python 程序均只使用标准库，Lean 文件依赖随工具链提供的 `Std`。
+从仓库根目录运行下列命令。使用 Python 3.12 或更高版本和 Lean 4.19.0，仅依赖标准库。
 
 ```sh
-python outputs/pattern_search.py --check
+python outputs/check_lean.py
 python outputs/certificates/anchored_trace_packets.py --check
-lean outputs/QuantifierPatterns.lean
-lean outputs/SparseSeparation.lean
 ```
 
-第一条命令重新生成五组归约图并逐字节核对已保存的证书。最后一组给出三个上界 13、6、17。第二条核对有限支持模型中的 1,539 个记录包和 12,312 次删除块检查。最后两条检查形式化文件，成功时退出码为 0。图中缺少路径仍需数学上的不可归约证明。
+第一条命令核对五组归约图、两份生成证明，随后从空目录编译全部 Lean 模块并打印主要定理的公理依赖。第二条单独核对有限支持模型中的 1,539 个记录包和 12,312 次删除块检查。图中缺少路径仍需数学上的不可归约证明。

@@ -1,0 +1,1535 @@
+% Compile twice with pdfLaTeX. No external files required.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.075in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={The realizability-theoretic classification of fourth-level quantifier patterns},pdfauthor={Chenchen Liu}}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\II}{\mathsf{II}}
+\newcommand{\IFE}{\mathsf{IFE}}
+\newcommand{\pat}[1]{\langle #1\rangle}
+\newcommand{\leqm}{\leq_{\mathrm m}}
+\newcommand{\nleqm}{\nleq_{\mathrm m}}
+\newcommand{\ltm}{<_{\mathrm m}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\D}{\mathcal{D}}
+\title{The realizability-theoretic classification\\of fourth-level quantifier patterns}
+\author{Chenchen Liu}
+\date{December 12, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify fourth-level quantifier patterns under Kihara's
+realizability-theoretic many-one reductions. There are 13 many-one
+degrees on the \(\Sigma^0_4\) side and 6 on the \(\Pi^0_4\) side.
+Requiring the same instance map to work for the dual formulas splits
+four of the 13 degrees in two, giving 17 di-many-one degrees.
+We give representatives and a lookup table for both sides. A central
+separation concerns the information needed to bound the exceptions
+in a cofinite set. Its proof combines a finite maximality argument
+with a movable-marker construction.
+\end{abstract}
+
+\section{Introduction}
+
+An infinite set given by an enumeration supplies elements above
+any prescribed bound. For a cofinite set the corresponding question
+is to find a bound beyond which \emph{every} number occurs. The
+enumeration by itself need never tell us that a proposed bound is
+correct. This distinction persists when one may choose among
+infinitely many rows, even after a computable change of instance.
+
+Kihara's reducibility \cite{realizability,hierarchy} makes such
+distinctions visible by requiring uniform conversions of witnesses
+in both directions. We consider words in the alphabet
+\[
+ E=\exists,\qquad A=\forall,\qquad I=\exists^\infty,\qquad
+ F=\forall^\infty .
+\]
+Read a word from the outside in. To compute its classical level,
+expand \(I\) to \(AE\) and \(F\) to \(EA\), and count the alternating
+blocks. Let \(\mathcal S_4,\mathcal P_4\) consist of the words with
+four blocks starting with \(E,A\), respectively. Equivalence of words
+means equivalence of their complete formulas.
+
+\begin{theorem}\label{thm:counts}
+The fourth-level quotients have cardinalities
+\[
+ |\mathcal S_4/{\equiv_{\mathrm m}}|=13,\qquad
+ |\mathcal P_4/{\equiv_{\mathrm m}}|=6,\qquad
+ |\mathcal S_4/{\equiv_{\mathrm{dm}}}|=17 .
+\]
+\end{theorem}
+
+Kihara classified the first three levels \cite[Theorem~4.1]{hierarchy}.
+The three counts address \cite[Section~5, Question~1]{hierarchy}
+and \cite[Problem~3.1]{problems}. A related project by Glowacki,
+Kihara and Takayanagi is listed as in preparation \cite{related}.
+We have not compared its unpublished results with ours and make
+no priority claim. The decision problem for unrestricted words
+\cite[Problem~3.2]{problems} remains outside the scope of this paper.
+
+\paragraph{Complete formulas and witnesses.}
+We use the conventions of \cite[Definitions~2.10 and~2.13,
+Proposition~2.15]{hierarchy}. A word \(P\) of length \(r\) acts
+on an array \(x\colon\N^r\to\{0,1\}\) by applying its quantifiers
+to \(x(i_1,\ldots,i_r)=1\). This presents the complete formula
+\(\pat{P}\), since a bounded matrix can be evaluated on each tuple
+of indices without changing any quantifier choice. We use the same
+letter for a word and its complete formula when the meaning is clear.
+
+For a true atomic statement the parameters supply the witness.
+An \(E\)-witness gives an index and a witness at that index.
+An \(A\)-witness gives the sequence of all inner witnesses.
+An \(I\)-witness supplies, for each demand \(d\), an index
+\(n\ge d\) and a witness there. An \(F\)-witness gives a cutoff
+\(b\) and witnesses for all \(n\ge b\). We code tuples and
+sequences by standard computable pairing. Witnesses are arbitrary
+oracles, including on computable instances.
+
+
+
+In the notation of \cite[Definition~2.13]{hierarchy},
+\(\varphi\leqm\psi\) means that there is a computable map \(\eta\)
+with \(\varphi(x)\leftrightarrow\psi(\eta(x))\) and computable
+transformations of witnesses satisfying
+\begin{align*}
+ \alpha\Vdash\varphi(x)&\ \Longrightarrow\
+     r^-(\alpha,x)\Vdash\psi(\eta(x)),\\
+ \beta\Vdash\psi(\eta(x))&\ \Longrightarrow\
+     r^+(\beta,x)\Vdash\varphi(x).
+\end{align*}
+Each program has oracle access to the instance and its witness.
+It must compute each output coordinate in finite time on legal inputs.
+It may choose its queries adaptively, and the witness may be
+noncomputable even when the instance is computable.
+
+The dual \(P^d\) exchanges \(E,A\) and \(I,F\) in place and
+negates the matrix. For di-many-one reducibility, written
+\(\leq_{\mathrm{dm}}\), the \emph{same} map \(\eta\) must also
+serve the dual formulas, with their own two witness conversions
+\cite[Definitions~2.19--2.20]{hierarchy}. Each equivalence relation
+is mutual reducibility of the indicated kind.
+
+\paragraph{Proof of Theorem~\ref{thm:counts}.}
+Section~2 covers the two sides by finite lists. Section~3
+separates the thirteen ordinary existential-side representatives.
+Sections~4 and~5 separate the six universal-side representatives,
+the last comparison being \(\II\ltm\IFE\). Section~6 separates
+the four additional di-many-one classes by examining duals. Combining
+these lower bounds with the covers gives all three equalities.
+The appendix lists the class of every compressed word.
+\hfill\(\square\)
+
+
+
+
+\section{Finite coverage and upper bounds}\label{sec:coverage}
+
+Write \(E,A,I,F\) for \(\exists,\forall,\exists^\infty,\forall^\infty\), respectively. We compare words by comparing their complete formulas. For a word \(P\), let \(N(P)\) collapse every maximal consecutive block of the same ordinary letter \(E\) or \(A\) to one letter. The level of a nonempty word is the number of alternating blocks obtained by expanding \(I\) to \(AE\) and \(F\) to \(EA\), then collapsing adjacent equal letters. Its first expanded letter determines its side, \(E\) for \(\Sigma^0\) and \(A\) for \(\Pi^0\) \cite[Definition~2.6]{hierarchy}.
+
+\begin{lemma}\label{lem:coverage-bound}
+For \(n\ge1\), every level-\(n\) word is di-many-one equivalent to its normalization, of length at most \(2n-1\). At level four there are \(61\) normalized words of each side.
+\end{lemma}
+
+\begin{proof}
+Collapsing a repeated ordinary letter and reinserting a copy are both absorptions, so they induce di-many-one reductions in both directions \cite[Definition~2.3 and Observations~2.17 and~2.22]{hierarchy}. They preserve the level and side.
+
+Consider the \(n\) maximal constant blocks of the expanded word. Every generalized letter crosses exactly one boundary between consecutive blocks. Two generalized letters cannot cross the same boundary, since their expansions occupy disjoint pairs of positions. Inside each expanded block the only generalized-letter contributions are the possible first and last positions. Any ordinary letters between them form a single consecutive block, so at most one remains after normalization. This gives at most \(n\) ordinary letters and \(n-1\) generalized letters.
+
+Conversely, fix the first expanded sign and a subset of the \(n-1\) boundaries to cross. At each crossed boundary the signs determine the generalized letter uniquely. A block incident with a crossed boundary may have an ordinary letter or omit it. Any other block must contain its ordinary letter. Reading the chosen letters along the blocks and boundaries is inverse to expanding and recording the crossings. With four blocks, choosing zero, one, two, or three boundaries gives respectively \(1\), \(3\cdot4\), \(8+8+16\), and \(16\) words. The sum is \(61\).
+\end{proof}
+
+\subsection{Positive reductions}
+
+The enumeration uses insertion of a quantifier and expansion \(I\to AE\), \(F\to EA\) as absorption rules, with di-many-one edges from the original word to the rewritten word \cite[Definition~2.3 and Observations~2.17 and~2.22]{hierarchy}. It also uses the following reductions. Each may be lifted by a common left prefix \cite[Lemma~2.23]{hierarchy}. A di-many-one reduction and its dual use the same instance map, so a dual edge is added only for a di-many-one rule \cite{realizability}.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+Source and target & Relation & Reference in \cite{hierarchy}\\ \hline
+\(\mathsf{AE}\to\mathsf I\) & \(\leqm\) & Proposition 2.24\\
+\(\mathsf E\to\mathsf I\) & \(\leq_{\mathrm{dm}}\) & Proposition 2.25\\
+\(\mathsf{EEI},\mathsf{EIE}\to\mathsf{EAE}\) & \(\leqm\) & Theorem 4.2(2)\\
+\(\mathsf{FI}\to\mathsf{FAE}\) & \(\leqm\) & Theorem 4.2(3)\\
+\(\mathsf{AEA}\to\mathsf{IEA}\) & \(\leqm\) & Theorem 4.2(4)\\
+\(\mathsf{IF}\to\mathsf{IA}\) & \(\leqm\) & Theorem 4.2(5)\\
+\(\mathsf{EAE}\to\mathsf{EFE}\) & \(\leq_{\mathrm{dm}}\) & Proposition 4.3\\
+\(\mathsf{AFA}\to\mathsf{IFA}\) & \(\leqm\) & Proposition 4.6\\
+\(\mathsf{AF}\to\mathsf{IF}\) & \(\leqm\) & Proposition 4.7
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:coverage-repetition}
+For every suffix \(R\), \(ER\leq_{\mathrm{dm}}IR\) and \(AR\leq_{\mathrm{dm}}FR\).
+\end{lemma}
+
+\begin{proof}
+Choose a computable bijection \((i,u)\mapsto\langle i,u\rangle\) from \(\N^2\) to \(\N\). At target position \(\langle i,u\rangle\) put a copy of input row \(i\). Each row therefore has unboundedly many copies. An \(ER\) witness chooses \(i\) and supplies an \(R\) witness. For each requested lower bound, find a copy of \(i\) above it and reuse the inner witness. In reverse, ask for a target row at lower bound zero and decode its source index.
+
+Use the same map on \(AR^{\mathrm d}\) and \(FR^{\mathrm d}\), where \(R^{\mathrm d}\) denotes the letterwise dual. Given an \(AR^{\mathrm d}\) witness, take cutoff zero and copy the corresponding witnesses. Given an \(FR^{\mathrm d}\) witness, find for each source row a copy above its cutoff. Both truth equivalences follow from the unbounded copies of each row. If the atomic witness contains the matrix parameters, replace these parameters by those at the copied position. Taking duals gives the second asserted reduction. This extends the repetition used in \cite[Propositions~2.25 and~4.3]{hierarchy}.
+\end{proof}
+
+\begin{lemma}\label{lem:coverage-conjunction}
+If \(Q\) has no \(I\), then \(AQ\leqm IQ\).
+\end{lemma}
+
+\begin{proof}
+First encode a nonempty finite conjunction of \(Q\)-instances as a single \(Q\)-instance with uniform witness conversions in both directions. Induct on \(Q\). At the empty word take the Boolean conjunction. For \(ER\) use one natural number to code the finite tuple of existential choices, and apply the construction for \(R\) to the chosen rows. Pairing and projection give the witness conversions. For \(AR\) synchronize the universal indices, using the construction for \(R\) at each index. For \(FR\) synchronize indices above the maximum of the finitely many cutoffs. In reverse the common cutoff works for each conjunct, and the \(R\)-witnesses are recovered pointwise. The corresponding truth equivalence uses that a finite intersection of cofinite sets is cofinite.
+
+Now let target row \(n\) represent the conjunction of source rows \(0,\ldots,n\). All source rows satisfy \(Q\) if and only if unboundedly many target rows do. Given an \(AQ\) witness, answer a lower bound \(m\) with the conjunction at row \(m\). Given an \(IQ\) witness, to recover source row \(i\) request a target row \(n\ge i\) and project onto conjunct \(i\). This extends the finite-conjunction constructions of \cite[Propositions~4.4, 4.6, and~4.7]{hierarchy}.
+\end{proof}
+
+\begin{lemma}\label{lem:coverage-terminal}
+At the end of a word, \(\mathsf A\leq_{\mathrm{dm}}\mathsf I\) and \(\mathsf E\leq_{\mathrm{dm}}\mathsf F\).
+\end{lemma}
+
+\begin{proof}
+For a Boolean sequence \(x\), let \(y(t)=1\) exactly when \(x(s)=1\) for all \(s\le t\). On the positive side, \(x\) is all ones exactly when \(y\) has infinitely many ones. In this case a target witness chooses the lower bound itself, while the source universal witness is computable from the input. On the dual side, an index \(u\) with \(x(u)=0\) is a cutoff after which \(y\) is zero. Conversely, a zero-tail cutoff \(v\) gives \(y(v)=0\), so bounded search finds such a source index. The two maps on instances are identical. The second assertion follows by duality.
+\end{proof}
+
+\begin{proposition}\label{prop:coverage-delayed}
+\(\mathsf{AFE}\leqm\mathsf{II}\).
+\end{proposition}
+
+\begin{proof}
+Replace the source Boolean array by the finite prefix conjunction array \(z\), so subrow \((n,i)\) of \(z\) has a one exactly when subrow \(i\) in each of source rows \(0,\ldots,n\) has a one. This array is computed by bounded simultaneous search. Write \(T_n(c)\) for the assertion that every subrow \(i\ge c\) of row \(n\) of \(z\) has a one. A source witness gives effective cutoffs \(B_n\) for \(T_n\) by taking the maximum of the cutoffs in the first \(n+1\) source rows.
+
+Let target label \((n,c)\) succeed if \(T_n(c)\) holds and the following implication holds. If \(c>0\) and the first one in \(z(n,c-1,\cdot)\) is at time \(t\), then \(T_{\max(n,c)}(t)\) holds. For fixed \(t\) the first-one test is decidable from finitely many bits. Thus success is uniformly \(\Pi^0_2\). To realize it as a target row, enumerate its universal challenges and write a one whenever the length of the verified initial segment increases. This yields infinitely many ones precisely when all challenges have answers.
+
+If the source is true, each \(n\) has a least cutoff \(c_n\), and \((n,c_n)\) succeeds. If the source is false, let \(h\) be the first failing row. Then no \(n\ge h\) admits a cutoff for \(z\). For \(n<h\), every \(c>c_n\) with \(c\ge h\) fails the additional implication, because the predecessor subrow has a first one and the backup row \(\max(n,c)\) fails. Only finitely many labels succeed.
+
+To compute a target witness, choose \(n\) above the first coordinates of all labels below the requested code and start with \(c=B_n\). If \(c=0\), return \((n,0)\). Otherwise set \(m=\max(n,c)\) and check for a one in \(z(n,c-1,\cdot)\) through time \(B_m\). If found, decrease \(c\) by one, preserving \(T_n(c)\), and repeat. If none is found, return \((n,c)\). Any later first one is at time \(t>B_m\), which implies \(T_m(t)\). The descent is finite.
+
+For reverse conversion at source row \(q\), scan the target witness and interleave the following searches. From a label with \(n\ge q\), return cutoff \(c\). From a label with \(n<q\le c\), look for the first one in its predecessor subrow and return its time \(t\) upon finding it. The successful label makes \(T_{\max(n,c)}(t)\) valid, hence \(t\) works for row \(q\). If the witness never offers \(n\ge q\), only finitely many labels have both \(n,c<q\), and for each \(n<q\) at most one successful positive \(c\) has an empty predecessor. Thus some search succeeds. The inner positive witnesses can then be found by search in the original row.
+\end{proof}
+
+\subsection{Enumeration and representatives}
+
+The following specifies the finite computation, including its normalization after every operation. All word variables in graph loops range over the finite vertex set \(S\). The graph keeps both relation and rule on each edge.
+
+\begin{enumerate}
+\item Form \(S\) from the empty word and every normalized word of lengths \(1\) through \(7\) whose expanded level is at most four. The block-and-boundary enumeration in Lemma~\ref{lem:coverage-bound} yields the same set, of size \(169\).
+\item For each vertex, insert each letter at every position, including after duplicating one ordinary letter and inserting between its two copies. Expand each occurrence of \(I\) or \(F\) in turn. Add the resulting absorption edges.
+\item For each row in the cited rule table, prefix both words by every \(P\in S\). For each di-many-one rule also use the dual of its two suffixes. For repetition, replace an ordinary letter \(\ell\) at each position by \(\ell^a J\ell^b\) for \(a,b\in\{0,1\}\), where \(J=I\) for \(E\) and \(J=F\) for \(A\). Add the edges \(PAQ\to PIQ\) for every \(P,Q\in S\) with \(I\) absent from \(Q\), the terminal edges \(PA\to PI\) and \(PE\to PF\), and the edges \(P\mathsf{AFE}\to P\mathsf{II}\).
+\item Normalize both endpoints of each proposed edge and keep it if both are in \(S\) and unequal. For the many-one graph use all edges. For the di-many-one graph use only di-many-one edges.
+\item From each vertex run breadth-first search and save a predecessor edge for each reached vertex. For each requested level-four side, group words that reach one another in its graph, allowing paths through all of \(S\). Take the shortest word in each group, breaking ties lexicographically. The two search trees for a word and its representative give both reduction paths.
+\end{enumerate}
+
+As checks, the cited rules alone give respectively \(18,10,24\) components for \(\Sigma^0_4\) many-one, \(\Pi^0_4\) many-one, and \(\Sigma^0_4\) di-many-one. Adding repetition gives \(13,7,17\), and adding finite conjunction gives \(13,6,17\). The last two rules preserve these counts. The script \texttt{outputs/pattern\_search.py --check}, run with Python~3 from the repository root, reconstructs the five checked JSON certificates in \texttt{outputs/certificates/} and compares them byte for byte. Each certificate stores the two paths for every normalized word and checks their endpoints, adjacency, and relation types.
+
+The six \(\Pi^0_4\) many-one representatives, with the sizes of their finite graph groups, are
+\[
+ \mathsf{II}\ (5),\quad \mathsf{AEI}\ (44),\quad
+ \mathsf{AFE}\ (1),\quad \mathsf{AFI}\ (5),\quad
+ \mathsf{IFE}\ (1),\quad \mathsf{IFI}\ (5).
+\]
+Here \(\mathsf{AEI}\equiv_{\mathrm m}\mathsf{AEAE}\). The \(\Sigma^0_4\) representatives and the refinement by di-many-one components are as follows.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+Many-one representative & Di-many-one representatives within its group\\ \hline
+\(\mathsf{FF}\) & \(\mathsf{FF}\)\\
+\(\mathsf{EAF}\) & \(\mathsf{EAF}\)\\
+\(\mathsf{EIA}\) & \(\mathsf{EIA},\mathsf{EIF}\)\\
+\(\mathsf{FAF}\) & \(\mathsf{FAF}\)\\
+\(\mathsf{FEA}\) & \(\mathsf{FEA}\)\\
+\(\mathsf{FFA}\) & \(\mathsf{FFA}\)\\
+\(\mathsf{FIA}\) & \(\mathsf{FIA},\mathsf{FIF}\)\\
+\(\mathsf{EAEA}\) & \(\mathsf{EAEA},\mathsf{EIEA}\)\\
+\(\mathsf{EAFA}\) & \(\mathsf{EAFA}\)\\
+\(\mathsf{EIFA}\) & \(\mathsf{EIFA}\)\\
+\(\mathsf{FAEA}\) & \(\mathsf{FAEA},\mathsf{FIEA}\)\\
+\(\mathsf{FAFA}\) & \(\mathsf{FAFA}\)\\
+\(\mathsf{FIFA}\) & \(\mathsf{FIFA}\)
+\end{tabular}
+\end{center}
+
+Each normalized word has a certified path in both directions to its representative. Lemma~\ref{lem:coverage-bound} extends the cover to words of arbitrary length at level four. The three lists therefore give the upper bounds \(13,6,17\).
+
+
+\section{Thirteen distinct existential fourth-level classes}
+\label{sec:sigma-lower}
+
+In this section we take zero as the accepting bit unless specified otherwise. Bitwise complementation converts this convention to that of Section~1. In
+the witness descriptions below, deterministic witness components are
+omitted. For example, the witness for a final universal quantifier is
+obtained from the input, and the witness for a final existential
+quantifier can be obtained by search once the preceding choices have
+been made. These conventions follow the functional realizability
+definition and the construction of complete formulas
+\cite[Definitions 2.10 and 2.13 and Proposition 2.15]{hierarchy}. See
+also \cite{realizability}. We write $U,V$ for the forward and reverse
+witness transformations and $\eta$ for the instance map of a purported
+reduction. A computation of finitely many numerical outputs reads
+finitely many input and witness coordinates. To freeze such a
+computation means to preserve the values at all those coordinates.
+
+We use insertion of dummy quantifiers, expansion of $I,F$ to $AE,EA$,
+and absorption of adjacent identical ordinary quantifiers. We also use
+the row replication $EQ\leqm IQ$ and $AQ\leqm FQ$ for any suffix $Q$.
+To see this, define the row with index $\langle i,u\rangle$ to be a
+copy of row $i$. An existential choice can be repeated beyond any
+lower bound. A universal witness provides the witness on every copy,
+and a cofinite witness gives for each $i$ a witness on some copy beyond
+the cutoff. These constructions leave the suffix witnesses intact.
+Whenever a tail witness has unused coordinates below its cutoff, they can be filled arbitrarily and kept fixed on any queried positions. We put established reductions under common left prefixes using
+\cite[Lemma 2.23]{hierarchy}. In particular,
+$\mathsf{EFF}\equiv_{\mathrm m}\mathsf{EAF}$. Expanding the first $F$
+and absorbing the adjacent $E$'s gives one direction. Replicating the
+$A$ gives the other. For use as a source, $\mathsf{AFA}$ can equivalently ask
+whether each numerical stream $x(n,\cdot)$ is bounded. The two
+representations interchange the tail test $z(n,i,t)=0$ for $i\ge b$
+and the inequality $x(n,t)\le b$. From a numerical stream take
+$z(n,i,t)=\mathbf 1_{x(n,t)>i}$. From a zero-tail array enumerate
+values $i+1$ at pair positions $(i,t)$ with $z(n,i,t)\ne0$ and zero
+otherwise. The same $b$ works in either translation
+\cite[Observation 3.1]{hierarchy}.
+
+\subsection{Two finite-query tools}
+
+Let $D$ be the disjunction of two all-zero stream tests, with a witness
+specifying a true disjunct. The amalgamation obstruction
+\cite[Definition 4.8 and Lemma 4.9]{hierarchy} implies that
+$D\nleqm P$ whenever a uniform computable operation on a finite list
+of candidate $P$ witnesses returns a valid one provided some candidate
+is valid. Indeed, on two zero streams run the purported forward map
+from each disjunct and amalgamate the two outputs. The reverse map
+chooses a disjunct. Use a late nonzero entry to invalidate that stream,
+preserving the finite queries in the reverse and amalgamation
+computations and in the forward computations for the surviving
+disjunct. Amalgamate the new witness of the survivor with the old
+other candidate. The frozen reverse computation still makes the
+invalid choice. For $\mathsf{FF},\mathsf{FAF},\mathsf{FFA},\mathsf{FAFA}$,
+take the maximum outer cutoff and the pointwise maximum of the inner
+cutoffs, indexed by the intervening universal coordinates when
+present. This preserves the guarantee of any valid candidate. The
+reductions $D\leqm\mathsf{EA}$ and $D\leqm\mathsf{IA}$ repeat the two
+streams on the even and odd branches or rows, respectively.
+
+\begin{lemma}[Free coordinates]\label{lem:sigma-free}
+Suppose a continuous map on a full cylinder, with infinitely many
+free natural-number coordinates, produces an unbounded sequence of
+labels on every input. For all but finitely many free coordinates
+$i$, infinitely many labels can be produced with $g(i)$ arbitrarily
+large. Also, for all but finitely many free coordinates $i$, infinitely
+many labels can each be produced by two inputs taking different
+values at $i$.
+\end{lemma}
+\begin{proof}
+For either assertion, if it fails, fix all other coordinates and
+renumber infinitely many exceptional free coordinates as $0,1,\ldots$.
+Write $U_i$ for the finite set of labels having the relevant property
+at coordinate $i$ on this restriction. Assign each label first entering
+$U_{i+1}$ to coordinate $i$, omitting $U_0$. Each coordinate receives
+finitely many labels and none of them belongs to $U_i$. In the first
+case choose $g(i)$ beyond all their bounds on generating values. In
+the second case choose it outside their finite set of possible
+generating values. The resulting input avoids every assigned label.
+It produces some label outside $U_0$, and its finite computation
+allows arbitrary changes at all sufficiently late free coordinates.
+That label must have been assigned, a contradiction.
+\end{proof}
+
+\subsection{Separations with an existential target branch}
+
+\begin{proposition}\label{prop:sigma-basic}
+The following reductions fail.
+\[
+\begin{gathered}
+\mathsf{AFA}\nleqm\mathsf{EFF},\qquad
+\mathsf{IA}\nleqm\mathsf{EFF},\qquad
+\mathsf{IA}\nleqm\mathsf{EAFA},\qquad
+\mathsf{AEA}\nleqm\mathsf{EAFA},\\
+\mathsf{AFA}\nleqm\mathsf{EIA},\qquad
+\mathsf{AEA}\nleqm\mathsf{EIFA}.
+\end{gathered}
+\]
+\end{proposition}
+\begin{proof}
+For $\mathsf{AFA}\nleqm\mathsf{EFF}$, use bounded streams for the
+source. On the zero input $x_0$ all bound functions $g$ are valid.
+There is a cylinder of functions on which the forward output branch
+$a$ and outer tail cutoff $s$ are fixed. Put $y=\eta(x_0)$ and use at
+each $i\ge s$ the least valid cutoff $h(i)$ for $y(a,i,\cdot)$, using
+zero at the unconstrained indices. At a free coordinate $n$ the reverse
+map applied to $(a,s,h)$ outputs a bound $b$ and uses only finitely
+many $h(i)$. For these indices choose the forward output cutoffs
+$h'(i)$ from one $g$ in the cylinder with $g(n)=b+1$. Freeze the
+reverse computation, the forward computation of the branch and cutoffs
+in question, and the computations of the zero entries for
+$h(i)\le t<h'(i)$ at the relevant $i\ge s$. Put $b+1$ at an unread
+position of stream $n$. The chosen $g$ survives. Its new forward
+witness can be patched at the finitely many reverse queries by the
+old $h(i)$, since the frozen intervals fill the gaps before the new
+tails. The reverse map still returns $b$, a contradiction.
+
+For both reductions from $\mathsf{IA}$, a source witness is a selector
+$v(d)\ge d$ of all-zero rows. At the zero input fix a finite legal
+selector prefix so that the forward branch $a$ is constant. Extend
+the prefix to two selectors whose ranges outside the prefix are
+disjoint, for instance with large even and odd values. In either
+target, witnesses sharing $a$ can be combined by taking maxima of
+their remaining cutoff fields. For $\mathsf{EFF}$ this includes the
+outer tail cutoff. For $\mathsf{EAFA}$ it is the pointwise cutoff
+function after the universal coordinate. Run the reverse map on the
+merged witness at a lower bound beyond the common selector values.
+Its chosen row $k$ is missed by at least one of the two selectors.
+Freeze the reverse computation and the forward fields it uses from
+the surviving selector. Put a nonzero value at a fresh position of
+row $k$. Merge the survivor's new target witness with the other old
+candidate, keeping the common branch. The survivor guarantees
+validity and all queried fields are unchanged, yet $k$ has failed.
+For $\mathsf{AEA}\nleqm\mathsf{EAFA}$, the same merge argument uses
+two choice functions in a fixed forward-branch cylinder with
+different values at a free coordinate $n$. If the reverse choice is
+$k$ there, spike a fresh $x(n,k,t)$ and use the surviving choice
+function. This invalidates the reverse choice and retains all frozen
+fields as before.
+
+For $\mathsf{AFA}\nleqm\mathsf{EIA}$, take zero bounded streams and
+fix the forward branch $a$ on a cylinder. Apply the first part of
+Lemma~\ref{lem:sigma-free} to the selected row numbers on branch $a$.
+For some coordinate $n$ choose a strictly increasing target selector
+of labels each generated with $g(n)$ arbitrarily large. Its reverse
+bound at $n$ is some $b$. For each queried label freeze a generating
+computation, including its branch, with $g(n)>b$. Also freeze branch
+$a$ from any one such high-bound generator, whether or not labels
+were queried. At an unread place set $x(n,t)=b+1$. The saved generators
+are still valid. Their targets preserve all queried labels, and the
+one saved branch calculation supplies a full selector to fill the
+unused positions. The reverse bound is unchanged and false.
+
+For $\mathsf{AEA}\nleqm\mathsf{EIFA}$ the source witness is a choice
+function $g$ for the zero rows in each block $n$. A target witness is
+a branch $a$ and, for each $d$, a pair $(k,b)$ with $k\ge d$ and
+$y(a,k,u,t)=0$ for all $u\ge b$ and $t$. On the zero input fix a
+cylinder with common branch $a$ and use the second part of
+Lemma~\ref{lem:sigma-free}. At a fixed free coordinate $n$, take a
+strictly increasing sequence of labels with two generators apiece,
+whose $g(n)$ values differ. At each position use the maximum of the
+two cutoffs for that same label. If the reverse choice at $n$ is $k_*$,
+freeze the reverse computation and the branch, labels, and cutoffs
+of both generators for each queried pair. Also freeze branch $a$
+from any generator with $g(n)\ne k_*$. Change a fresh
+$x(n,k_*,t)$ to one. At least one generator per queried pair survives,
+so the saved maximum cutoff is still valid. The separately saved
+branch calculation supplies a valid selector from which to fill the
+unused positions. The reverse map still chooses $k_*$, which now
+fails. This is the concentration argument of
+\cite[Theorem 4.15]{hierarchy} with an additional fixed existential
+branch.
+\end{proof}
+
+\subsection{Patching a finite interval of target rows}
+
+\begin{proposition}\label{prop:sigma-patch}
+$\mathsf{FAF}\nleqm\mathsf{FF}$,
+$\mathsf{FAFA}\nleqm\mathsf{FFA}$, and
+$\mathsf{FIA}\nleqm\mathsf{FEA}$.
+\end{proposition}
+\begin{proof}
+For each of the three targets a witness has the form $(a,h)$, where
+$a$ is an outer cutoff and $h(j)$ is a natural number for $j\ge a$.
+For $\mathsf{FF}$ it certifies a zero tail. For $\mathsf{FFA}$ there
+is an additional terminal universal check. For $\mathsf{FEA}$ it
+selects an all-zero row. In each case the validity of a fixed $h(j)$
+is a closed condition on the target array.
+
+Forward a source witness $w_0$ of outer cutoff zero on the zero
+input $x_0$, obtaining $(a,h)$. Let the reverse cutoff be $s$. Choose
+another zero-input source witness $w_1$ with cutoff $s+1$, whose
+forward cutoff is $a'$. Freeze the reverse computation, the forward
+computation of $a'$ from $w_1$, and the forward computations from
+$w_0$ of $a$ and the finite $h(j)$ values both queried by the reverse
+map and needed throughout $a\le j<a'$. We will approximate an input
+$x_*$ on which source block $s$ fails. The approximations change
+only block $s$ and have witnesses of cutoff zero respecting the
+frozen data. By continuity of $\eta$ and the closed tests, the saved
+$h(j)$ values are valid at the limit when $j\ge a$. The witness
+$w_1$ still works and its forward cutoff is still $a'$. Keep cutoff
+$a$ and patch the saved $h(j)$ values into that forward witness,
+using arbitrary values below $a$. The saved finite interval covers
+exactly the possible missing rows before $a'$. The reverse map
+still gives the invalid cutoff $s$.
+
+For source $\mathsf{FAF}$ choose a fresh universal coordinate $i$
+in block $s$ and set $x_L(s,i,t)=1$ for $t<L$, with the local cutoff
+$L$ at that coordinate. All saved matrix and witness queries avoid
+the altered coordinate. The limit stream is constantly one. For
+$\mathsf{FAFA}$ do the same at $x_L(s,i,t,0)$. The terminal universal
+test fails for every $t$ in the limit. For $\mathsf{FIA}$ choose $K$
+above the row numbers touched by the saved input queries or selected
+by the saved witness fields in block $s$. Put $x_L(s,k,0)=1$ for
+$K\le k<L$. Keep all saved choices and, at any other lower bound
+$d$, use a row at least $\max(d,K,L)$. In the limit only the finitely
+many rows below $K$ still pass. All three limits are computable.
+\end{proof}
+
+\subsection{Eliminating an existential source branch}
+
+\begin{proposition}\label{prop:sigma-branches}
+$\mathsf{EAEA}$ does not reduce to any of
+$\mathsf{FIA},\mathsf{FIFA},\mathsf{FAEA}$.
+\end{proposition}
+\begin{proof}
+A source witness is $(a,g)$, where $x(a,i,g(i),t)=0$ for all $i,t$.
+Each target witness has an outer cutoff and, above it, independent
+numerical fields with closed validity conditions. In $\mathsf{FIA}$
+these select an all-zero row above each lower bound. In
+$\mathsf{FIFA}$ they specify a row and its inner $\mathsf{FA}$ cutoff.
+In $\mathsf{FAEA}$ they select one all-zero row for each universal
+coordinate. A compound field is kept in its entirety even if the
+reverse map reads only one component.
+
+On the zero input $x_0$ choose witnesses $(0,g_0)$ and $(1,g_1)$,
+and let their forward cutoff values be $b_0,b_1$. Put
+$b=\max(b_0,b_1)$. Use cutoff $b$ and the fields from branch zero for
+the reverse computation. Its returned branch must be zero. If it
+were $a\ne0$, freeze its computation and the branch-zero forward
+fields it reads. In branch $a$, at a fresh universal coordinate $i$,
+put a one at time zero for every possible choice $k$. Branch zero
+still works and its patched output with cutoff $b$ yields the same
+invalid reverse branch $a$.
+
+Freeze the finite computations giving reverse branch zero, the
+queried branch-zero target fields and cutoff, and the forward
+cutoff $b_1$ from branch one. Choose a fresh $i$ outside all saved
+matrix queries and all saved queries to $g_0$. For each $L$ put
+$x_L(0,i,k,0)=1$ for $k<L$, and change $g_0(i)$ to $L$. The
+branch-zero witness and all saved target fields survive. In the
+limit $x_*$ branch zero is false. The saved fields at target rows
+$j\ge b$ are still valid by their closed conditions, since each
+individual matrix entry of $\eta(x_L)$ stabilizes to its value in
+$\eta(x_*)$. Branch one is still true and its forward cutoff remains
+$b_1$. Use its forward output for the unused fields, keeping cutoff
+$b$ and the saved fields. The reverse map returns the same invalid
+branch zero.
+\end{proof}
+
+\subsection{The two remaining strict steps}
+
+\begin{proposition}\label{prop:sigma-last}
+$\mathsf{FAFA}\nleqm\mathsf{FIA}$ and
+$\mathsf{FAEA}\nleqm\mathsf{FIFA}$.
+\end{proposition}
+\begin{proof}
+Call the two cases the bound case and the choice case. In the bound
+case the source witness $(s,g)$ bounds each stream $x(n,m,\cdot)$ by
+$g(n,m)$ for $n\ge s$. In the choice case $(s,g)$ certifies
+$x(n,m,g(n,m),t)=0$ for all $n\ge s,m,t$. The target witness has an
+outer cutoff $a$ and an unbounded row selector in each block
+$j\ge a$. In the choice case the target additionally gives an inner
+$\mathsf{FA}$ cutoff for each selected row.
+
+On the zero input $x_0$ fix a witness $w_0=(0,g_0)$, and a full
+cylinder of $g$ around $g_0$ on which the forward cutoff of $(0,g)$
+is a constant $a_0$. Write $\alpha_0$ for the full output of $w_0$.
+The reverse cutoff of $\alpha_0$ is $s$. Let $K_0$ be the fields read
+in computing it, including whole compound fields when necessary.
+Pick $n\ge s$ and another source witness $w_1=(n+1,g_1)$, with
+forward witness $\beta_1$ of cutoff $a_1$. It will survive every
+change confined to block $n$.
+
+Keep all $g$ coordinates outside block $n$ equal to those of $g_0$.
+For each of the finitely many blocks $a_0\le j<a_1$, apply
+Lemma~\ref{lem:sigma-free} to the map producing row labels in that
+block, using its first assertion in the bound case and its second
+assertion in the choice case. There is a common free coordinate
+$(n,m)$ suitable for all those blocks, and it can avoid the finite
+$g_0$ queries eliciting $a_0$ and $K_0$. If the interval is empty,
+simply choose such a free coordinate avoiding the queries.
+
+Construct a target witness $\alpha$ with cutoff $a_0$. Keep the
+fields in $K_0$ from $\alpha_0$. Above both cutoffs fill the
+remaining positions from $\beta_1$. In each early block
+$a_0\le j<a_1$, fill the other positions using the labels from the
+lemma at the requisite lower bounds. In the choice case use the
+maximum of the two generators' inner cutoffs at each selected label.
+Below $a_0$ keep arbitrary old fields. The reverse cutoff on
+$\alpha$ is still $s$. Let its value at $(n,m)$ be $b$. Freeze the
+computations of these two outputs. For every queried active field
+from $K_0$ keep its generator $g_0$ with just the free coordinate
+changed to a value greater than $b$ in the bound case or different
+from $b$ in the choice case. It generates the same field. For a
+queried early field from the lemma, freeze a generator above $b$ in
+the bound case, or both differing generators in the choice case.
+For the other queried active fields freeze the computations from
+$w_1$. In each case retain the corresponding cutoff computation as
+well. Finally freeze the forward cutoff $a_0$ from one more generator
+in the cylinder whose free value is above or different from $b$,
+respectively.
+
+In the bound case put $x(n,m,t)=b+1$ for one fresh time $t$. In the
+choice case put $x(n,m,b,t)=1$ at a fresh time. In each queried field
+at least one saved generator survives. In the choice case this
+suffices for the saved maximum inner cutoff. The additional surviving
+generator with cutoff $a_0$ supplies all unqueried active fields,
+including those in the early blocks. Keep the frozen fields instead
+where the reverse computation reads them. The reverse output is still
+$s,b$, but $n\ge s$ and $b$ is invalid at $(n,m)$.
+\end{proof}
+
+\subsection{Accounting for all pairs}
+
+\begin{theorem}\label{thm:sigma-lower}
+The thirteen words
+\[
+\begin{gathered}
+\mathsf{FF},\mathsf{FAF},\mathsf{FFA},\mathsf{FAFA},\mathsf{EAF},
+\mathsf{EAFA},\mathsf{EIA},\mathsf{FEA},\mathsf{EIFA},\\
+\mathsf{FIA},\mathsf{FIFA},\mathsf{FAEA},\mathsf{EAEA}
+\end{gathered}
+\]
+are pairwise inequivalent under $\equiv_{\mathrm m}$.
+\end{theorem}
+\begin{proof}
+For this proof use $\mathsf{EFF}$ in place of its equivalent
+$\mathsf{EAF}$. The four amalgamable words are separated from the
+other nine. We have $D\leqm\mathsf{EA}\leqm\mathsf{EFF}$ by
+replication of the universal quantifier and a dummy $F$. The pattern
+$\mathsf{IA}$ is above $D$ and reduces to both $\mathsf{EIA}$ and
+$\mathsf{FIA}$ by insertion. Also
+$D\leqm\mathsf{EA}\leqm\mathsf{AEA}\leqm\mathsf{FEA}$ by insertion
+and replication. The remaining words are above at least one of
+these. In particular $\mathsf{EFF}\leqm\mathsf{EAFA}$,
+$\mathsf{EIA}\leqm\mathsf{EIFA}$,
+$\mathsf{FIA}\leqm\mathsf{FIFA}\leqm\mathsf{FAEA}$, and
+$\mathsf{FIA}\leqm\mathsf{EAEA}$ follow by insertion or expansion
+and absorption. Among the four, Proposition~\ref{prop:sigma-patch}
+separates $\mathsf{FF}$ from $\mathsf{FAF}$ and $\mathsf{FFA}$ from
+$\mathsf{FAFA}$. Moreover $\mathsf{FFA}\nleqm\mathsf{EFF}$,
+since $\mathsf{AFA}\leqm\mathsf{FFA}$ by repetition and
+Proposition~\ref{prop:sigma-basic} applies. Both $\mathsf{FF}$ and
+$\mathsf{FAF}$ reduce to $\mathsf{EFF}$, the latter through
+$\mathsf{EAF}$. And $\mathsf{FFA}\leqm\mathsf{FAFA}$ by insertion.
+This separates the remaining four pairs among the amalgamable words.
+
+Here is an exhaustive list of the pairs among the other nine, in the
+order printed in the theorem. For each word we compare it with every
+word later in the list. When we name a separator $P$ for one or more
+later words, it means that $P$ reduces to each of those words and does
+not reduce to the current word. In addition to the arrows above, use
+$\mathsf{AFA}\leqm\mathsf{AEA}\leqm\mathsf{FEA}\leqm\mathsf{FIA}$,
+$\mathsf{AFA}\leqm\mathsf{EAFA}\leqm\mathsf{EIFA}$, and
+$\mathsf{AEA}\leqm\mathsf{EAEA}$. The arrow
+$\mathsf{EAFA}\leqm\mathsf{EIFA}$ is
+\cite[Proposition 4.6]{hierarchy} under the prefix $E$. The other
+arrows use dummy quantifiers, expansion or replication.
+\begin{itemize}
+\item For $\mathsf{EFF}$, use $\mathsf{AFA}$ for
+$\mathsf{EAFA}$, $\mathsf{FEA}$, and $\mathsf{EAEA}$. Use $\mathsf{IA}$
+for $\mathsf{EIA}$, $\mathsf{EIFA}$, $\mathsf{FIA}$, $\mathsf{FIFA}$,
+and $\mathsf{FAEA}$.
+\item For $\mathsf{EAFA}$, use $\mathsf{AEA}$ for
+$\mathsf{FEA}$ and $\mathsf{EAEA}$. Use $\mathsf{IA}$ for
+$\mathsf{EIA}$, $\mathsf{EIFA}$, $\mathsf{FIA}$, $\mathsf{FIFA}$,
+and $\mathsf{FAEA}$.
+\item For $\mathsf{EIA}$, use $\mathsf{AFA}$ for all six later words.
+\item For $\mathsf{FEA}$ versus $\mathsf{EIFA}$, use
+$\mathsf{AEA}\leqm\mathsf{FEA}$ together with
+$\mathsf{AEA}\nleqm\mathsf{EIFA}$. Use $\mathsf{FIA}$ for
+$\mathsf{FIA},\mathsf{FIFA},\mathsf{FAEA}$ by
+Proposition~\ref{prop:sigma-patch}. Finally
+$\mathsf{EAEA}\nleqm\mathsf{FEA}$ follows from
+$\mathsf{FEA}\leqm\mathsf{FIA}$ and Proposition~\ref{prop:sigma-branches}.
+\item For $\mathsf{EIFA}$, use $\mathsf{AEA}$ for all four later words.
+\item For $\mathsf{FIA}$, use $\mathsf{FAFA}$ for
+$\mathsf{FIFA},\mathsf{FAEA}$ by Proposition~\ref{prop:sigma-last} and
+$\mathsf{FAFA}\leqm\mathsf{FIFA}$, which is
+\cite[Proposition 4.6]{hierarchy} under the prefix $F$.
+The comparison with $\mathsf{EAEA}$ is covered by
+Proposition~\ref{prop:sigma-branches}.
+\item For $\mathsf{FIFA}$, use
+$\mathsf{FAEA}\nleqm\mathsf{FIFA}$ and
+$\mathsf{EAEA}\nleqm\mathsf{FIFA}$. For $\mathsf{FAEA}$ use
+$\mathsf{EAEA}\nleqm\mathsf{FAEA}$.
+\end{itemize}
+The nonreductions in the list are precisely
+Propositions~\ref{prop:sigma-basic}--\ref{prop:sigma-last} and their
+stated consequences. This checks all $4\cdot 9+\binom42+\binom92=78$
+pairs.
+\end{proof}
+
+
+\section{Separations on the universal side}
+\label{sec:pi-other}
+
+We separate the six representatives except for the pair
+\(\mathsf{II},\mathsf{IFE}\), which is treated in the next section.
+In this section, a stream is a binary sequence, and its support is the set
+of positions with value \(1\). For \(\mathsf{AFE}\) and \(\mathsf{AFI}\) an
+instance consists of streams \(x(n,i,\cdot)\). A witness is a function
+\(g\colon\N\to\N\). For every \(n\) and every \(i\ge g(n)\), the stream must
+have nonempty support for \(\mathsf{AFE}\) and infinite support for
+\(\mathsf{AFI}\). Once an eligible stream and a lower bound are supplied,
+the positive occurrences required by the full realizers can be found by
+search. For \(\mathsf{IFE}\), a witness at demand \(d\) supplies a row \(k\ge d\)
+and a cutoff \(b\) such that \(y(k,i,\cdot)\) has nonempty support for all
+\(i\ge b\). For \(\mathsf{IFI}\) the same condition requires infinite support.
+
+\begin{lemma}\label{lem:four-pi-chain}
+The following reductions hold:
+\[
+ \mathsf{AFE}\leqm\mathsf{AFI}\leqm\mathsf{IFI}\leqm\mathsf{AEAE},
+ \qquad
+ \mathsf{II}\leqm\mathsf{IFE}.
+\]
+\end{lemma}
+
+\begin{proof}
+For the first reduction, replace \(x(n,i,t)\) by
+\(\max_{s\le t}x(n,i,s)\). The same cutoff function works in either direction.
+For the second, let row \(k\) of the new instance require the conjunction of
+the first \(k+1\) old row conditions. More precisely, for each \(i\), put a
+\(1\) in the new stream \(y(k,i,\cdot)\) whenever the minimum over \(n\le k\)
+of the number of \(1\)'s so far in \(x(n,i,\cdot)\) increases. This new stream
+has infinite support exactly when every old stream in the conjunction does.
+A witness can choose \(k=d\) with cutoff \(\max_{n\le d}g(n)\). Conversely,
+the cutoff supplied at demand \(n\) is valid for old row \(n\). The same
+observations prove truth preservation.
+The third reduction expands \(\mathsf I\) to \(\mathsf{AE}\) and
+\(\mathsf F\) to \(\mathsf{EA}\), then merges the resulting repeated ordinary
+quantifiers \cite[Definition~2.3 and Observation~2.17]{hierarchy}.
+Finally, for \(\mathsf{II}\leqm\mathsf{IFE}\), put
+\(x(n,i,t)=1\) exactly when \(t\ge i\) and \(y(n,t)=1\).
+An infinite row of \(y\) yields a row all of whose substreams are nonempty,
+and a finite row yields only finitely many nonempty substreams.
+The two witness conversions add cutoff \(0\) and discard the cutoff,
+respectively.
+\end{proof}
+
+\begin{lemma}\label{lem:pi-amalgamation}
+Neither \(\mathsf{II}\), \(\mathsf{IFE}\), nor \(\mathsf{IFI}\) reduces to
+\(\mathsf{AFI}\).
+\end{lemma}
+
+\begin{proof}
+The pointwise maximum of finitely many candidate cutoff functions is a
+valid \(\mathsf{AFI}\) witness whenever at least one of the candidates is
+valid. Thus \(\mathsf{AFI}\) is amalgamable, and the disjunction \(D\)
+asserting that one of two input streams is identically zero does not
+reduce to it \cite[Definition~4.8 and Lemma~4.9]{hierarchy}.
+On input \((p_0,p_1)\), define
+\(y(n,t)=1\) exactly when \(p_{n\bmod 2}(s)=0\) for every \(s\le t\).
+The infinite rows are precisely the rows of a parity corresponding to
+a zero stream. The choice of such a stream yields a witness for
+\(\mathsf{II}\), and any \(\mathsf{II}\) witness recovers such a choice
+from any of its selected rows. This proves \(D\leqm\mathsf{II}\).
+The last reduction of Lemma~\ref{lem:four-pi-chain}, and the reduction
+\(\mathsf{IFE}\leqm\mathsf{IFI}\) obtained by replacing each substream by
+its running maximum, give the other two conclusions.
+\end{proof}
+
+\begin{proposition}\label{prop:afi-afe}
+\(\mathsf{AFI}\nleqm\mathsf{AFE}\).
+\end{proposition}
+
+\begin{proof}
+Suppose that \(\eta,U,V\) give a reduction, with \(U\) the forward and \(V\)
+the backward witness conversion. On the all-one instance \(x\) apply \(U\)
+to the constant-zero cutoff function to obtain \(h\). At a fixed row \(n\),
+the computation \(V(x,h)(n)\) returns a cutoff \(s\) and reads finitely many
+coordinates \(J\) of \(h\). Let \(g'\) have value \(s+1\) at \(n\) and zero
+elsewhere, and write \(h'=U(x,g')\).
+
+Preserve the original matrix queries made by the backward computation and
+the forward computations of \(h'(j)\) for \(j\in J\). For each \(j\in J\)
+and \(h(j)\le i<h'(j)\), preserve also the queries that determine one
+positive occurrence in \(\eta(x)(j,i,\cdot)\). There are only finitely many
+such queries. Change the source substream \(x(n,s,\cdot)\) to zero after
+all preserved queries. On the new input \(x'\) the cutoff \(g'\) still works,
+so \(U(x',g')\) is a target witness taking value \(h'(j)\) for \(j\in J\).
+Replace these values by \(h(j)\). The preserved positive occurrences cover
+any newly required substreams, so the modified target witness is valid.
+The backward computation still returns \(s\), although \(x'(n,s,\cdot)\)
+has finite support. This is a contradiction. The argument extends the
+finite-query method of \cite[Theorem~4.12]{hierarchy}.
+\end{proof}
+
+\begin{lemma}\label{lem:pi-unbounded-labels}
+Let a continuous map send every \(g\in\N^\N\) to a sequence of natural
+numbers with unbounded range. There is a coordinate \(n\) such that
+infinitely many output values \(k\) can each be obtained with arbitrarily
+large \(g(n)\). There is also a coordinate \(n\) such that infinitely
+many output values \(k\) can each be obtained with two different values
+of \(g(n)\).
+\end{lemma}
+
+\begin{proof}
+Treat the two statements separately and write \(M_n\) for the set of
+output values with the indicated property at \(n\). If every \(M_n\) is
+finite, put \(B_n=M_{n+1}\setminus\bigcup_{i\le n}M_i\). For each value
+in \(B_n\), the values of \(g(n)\) that can produce it are bounded in the
+first case and form a set of at most one element in the second. Choose
+\(g(n)\) outside the finite union of these sets. The output on \(g\) avoids
+all \(B_n\). Choose one of its values \(k\notin M_0\), using unboundedness.
+The coordinate of the output producing \(k\) depends locally on only
+finitely many coordinates of \(g\). Thus \(k\in M_n\) for all sufficiently
+large \(n\), so \(k\) lies in one of the avoided buckets. This contradiction
+proves both statements. These are the forms of the arguments in
+\cite[Theorems~4.14 and~4.15]{hierarchy} needed below.
+\end{proof}
+
+\begin{proposition}\label{prop:afi-ife}
+\(\mathsf{AFI}\nleqm\mathsf{IFE}\).
+\end{proposition}
+
+\begin{proof}
+Assume a reduction and again take the all-one source instance \(x\).
+Every function \(g\) is a source witness. Apply the first part of
+Lemma~\ref{lem:pi-unbounded-labels} to the row labels output by the
+forward conversion \(U(x,g)\). Fix the resulting coordinate \(n\) and
+form a target witness \(h\) using a strictly increasing sequence of its
+labels. At a label \(k\) use the least valid cutoff \(b_k\) on \(\eta(x)\).
+This witness is chosen set-theoretically.
+
+The backward computation \(V(x,h)(n)\) returns a cutoff \(s\) after
+reading finitely many pairs of \(h\). For each queried label \(k\),
+choose a generator with \(g(n)>s\) and let \(b'_k\) be the cutoff returned
+with \(k\) by that generator. Preserve the corresponding finite forward
+and backward computations. For every \(b_k\le i<b'_k\) preserve also the
+finite source queries that determine one positive occurrence in
+\(\eta(x)(k,i,\cdot)\). Modify \(x(n,s,\cdot)\) to zero beyond all preserved
+queries. Every chosen generator stays valid on the resulting \(x'\).
+Consequently \(b'_k\) is still valid at \(k\) on \(\eta(x')\), and the
+preserved occurrences ensure that \(b_k\) is valid as well. The source
+remains true, for example using cutoff \(s+1\) at \(n\). The preserved
+pairs can therefore be completed to a target witness on \(\eta(x')\).
+The backward conversion still returns \(s\) at \(n\), which is invalid
+because the modified source substream has finite support.
+\end{proof}
+
+\begin{proposition}\label{prop:aeae-ifi}
+\(\mathsf{AEAE}\nleqm\mathsf{IFI}\).
+\end{proposition}
+
+\begin{proof}
+By insertion of an unused quantifier it suffices to show
+\(\mathsf{AEA}\nleqm\mathsf{IFI}\).
+Use the version of \(\mathsf{AEA}\) in which a choice function \(g\)
+is valid if \(x(n,g(n),t)=0\) for every \(n,t\).
+At the all-zero input \(x\), every \(g\) is valid. Apply the second part of
+Lemma~\ref{lem:pi-unbounded-labels} to the forward row labels. Fix the resulting
+coordinate \(n\) and form a target witness \(h\) using a strictly increasing
+sequence of the resulting labels. For each chosen label \(k\), fix two
+generators at distinct values of \(g(n)\) and give \(k\) the maximum of
+the two cutoffs they produce. This maximum is a valid cutoff in the target.
+
+The backward computation on \(h\) chooses a value \(a\) at \(n\). Preserve
+its finite queries and the forward computations of both generators
+for each queried pair of \(h\). At an unqueried position put
+\(x'(n,a,t)=1\), leaving the rest of the matrix unchanged. At least one of
+the two generators for each preserved label has \(g(n)\ne a\) and hence
+remains valid. Its cutoff still works, and so does the stored maximum.
+The new input still has a choice function, since only one value at
+coordinate \(n\) was excluded. Thus the preserved pairs extend to a valid
+target witness. The backward computation still chooses \(a\), which
+is now invalid.
+\end{proof}
+
+\begin{corollary}\label{cor:pi-fourteen}
+Among \(\mathsf{AFE},\mathsf{AFI},\mathsf{IFI},\mathsf{AEAE},\mathsf{II},
+\mathsf{IFE}\), distinct representatives are pairwise \(m\)-inequivalent
+with the possible exception of \(\mathsf{II}\) and \(\mathsf{IFE}\).
+\end{corollary}
+
+\begin{proof}
+Lemma~\ref{lem:four-pi-chain} gives the four-member chain, whose three
+arrows are strict by Proposition~\ref{prop:afi-afe},
+Lemma~\ref{lem:pi-amalgamation} and Proposition~\ref{prop:aeae-ifi},
+respectively. By Lemma~\ref{lem:pi-amalgamation},
+neither \(\mathsf{II}\) nor \(\mathsf{IFE}\) can reduce to \(\mathsf{AFI}\).
+Conversely, Proposition~\ref{prop:afi-ife} and
+\(\mathsf{II}\leqm\mathsf{IFE}\) prevent \(\mathsf{AFI}\) from reducing to
+either. Every member of the chain is comparable with \(\mathsf{AFI}\),
+so neither of these two patterns is equivalent to any of its four members.
+\end{proof}
+
+
+\section{Row selection and cutoffs}
+\begin{theorem}\label{thm:main}
+\(\pat{\II}\ltm\pat{\IFE}\).
+\end{theorem}
+
+Consider a uniformly computably enumerable sequence \(A_n\).
+A witness that infinitely many \(A_n\) are cofinite selects, for
+each \(d\), an \(n\ge d\) and a \(b\) with \([b,\infty)\subseteq A_n\).
+For fixed \(n,b\), enumerate \(s\) into \(B_{n,b}\) as soon as
+\([b,b+s]\subseteq A_n\). Then \(B_{n,b}\) is infinite exactly
+when \(b\) is valid. But a single cofinite row already gives
+infinitely many such pairs. A selector of infinite sets could keep
+the first component fixed forever. Keeping only the least cutoff
+would remove this repetition, but even given a valid cutoff of one
+we would have to decide whether zero ever enters the set.
+
+A general reduction might distribute the cutoff information among
+many target indices. We show that a suitable choice of indices forces
+one of them to carry a certificate at its largest mandatory row.
+We then build a computable array on which this is impossible.
+
+\subsection{Complete formulas and selectors}\label{sec:model}
+
+We take \(\N=\{0,1,\ldots\}\) and use integer intervals throughout.
+For a Boolean array \(x\) on \(\N^3\), write
+\[
+ A_n^x=\{i:\exists t\ x(n,i,t)=1\},\qquad
+ T_x(n,b)\ \Longleftrightarrow\ [b,\infty)\subseteq A_n^x.
+\]
+We call a number outside \(A_n^x\) a \emph{hole} in row \(n\).
+For a Boolean array \(y\) on \(\N^2\), let
+\[
+                    Y(y)=\{k:\exists^\infty t\ y(k,t)=1\}.
+\]
+We call \(k\in Y(y)\) a \emph{successful label}. Thus \(\IFE(x)\) asserts that infinitely many \(A_n^x\) are cofinite,
+and \(\II(y)\) asserts that \(Y(y)\) is infinite. To pass from an
+enumeration of sets to the latter presentation, put a one in row
+\(k\) at each stage at which a new element enters the \(k\)-th set.
+Conversely, enumerate the positions of the ones in each row.
+
+\paragraph{Witnesses.}
+
+We use the witness relation of \cite[Definition~2.10]{hierarchy} and
+the complete formulas of \cite[Proposition~2.15]{hierarchy}. Coding
+the truth value of a bounded matrix by a bit preserves all the
+quantifier choices, since we can evaluate the matrix at each tuple.
+Following \cite[Section~3]{problems}, we expand the two generalized
+quantifiers as
+\[
+ I n\,P(n)\ \longleftrightarrow\ \forall d\,\exists n\ge d\,P(n),
+ \qquad
+ F i\,P(i)\ \longleftrightarrow\ \exists b\,\forall i\ge b\,P(i).
+\]
+The outer choices are given by functions \(g\) and \(h\), called
+\emph{selectors}, satisfying the following conditions at every demand.
+\[
+\begin{array}{rlll}
+ \IFE(x)\colon &g(d)=(n,b), & n\ge d, & T_x(n,b),\\
+ \II(y)\colon &h(j)=k, & k\ge j, & k\in Y(y).
+\end{array}
+\]
+
+
+A full witness gives a selector by projection. To recover the missing
+part of a witness from \(g\) and \(x\), take \(g(d)=(n,b)\) and, for
+each \(i\ge b\), search for a \(t\) with \(x(n,i,t)=1\). Likewise,
+given \(h\) and \(y\), we can find a positive bit in row \(h(j)\)
+above any prescribed bound. Both searches terminate on legal inputs.
+
+Two features of these selectors will be useful. They may repeat an
+answer whenever it meets each demand, and their values at distinct
+arguments can be chosen independently. In particular, any infinite
+subset of \(Y(y)\) suffices to form a target selector.
+
+\begin{proposition}\label{prop:easy}
+\(\pat{\II}\leqm\pat{\IFE}\).
+\end{proposition}
+\begin{proof}
+Given \(y\), set \(x(n,i,t)=1\) exactly when \(t\ge i\) and
+\(y(n,t)=1\). If row \(n\) of \(y\) has infinitely many ones, then
+\(A_n^x=\N\). Otherwise \(A_n^x\) is finite. Thus the map preserves
+truth, and a selector for \(\II(y)\) becomes a selector for \(\IFE(x)\)
+by appending the cutoff zero to each answer. In the other direction
+we simply discard the cutoff.
+\end{proof}
+
+\paragraph{A stronger nonreducibility statement.}
+
+For the rest of this proof the source is \(\IFE\). We shall use only
+instances on which \emph{every} row admits a cutoff. More precisely,
+let \(\D\) consist of the computable arrays \(x\) of either of the
+following kinds.
+\begin{enumerate}
+\item Every row has exactly one hole.
+\item Finitely many rows have one hole each, and all other rows have
+no holes.
+\end{enumerate}
+We allow any assignment \(x\mapsto Y_x\) of infinite subsets of \(\N\).
+A target selector for \(x\) now means any \(h\) with \(h(j)\ge j\) and
+\(h(j)\in Y_x\) for all \(j\).
+
+\begin{theorem}\label{thm:strong}
+There is no assignment of infinite sets \(x\mapsto Y_x\) on \(\D\)
+together with a pair of oracle programs \(U,V\) satisfying both of the
+following conditions for every \(x\in\D\).
+\begin{enumerate}
+\item For each \(\IFE\) selector \(g\) for \(x\), \(U(x,g)\) is a target
+selector.
+\item For each target selector \(h\), \(V(x,h)\) is an \(\IFE\) selector
+for \(x\).
+\end{enumerate}
+\end{theorem}
+
+The programs can query \(x\) and the indicated selector. They have
+no oracle for \(Y_x\). If \(\pat{\IFE}\leqm\pat{\II}\) via \(\eta\), then
+\(Y_x=Y(\eta(x))\) and the induced selector transformations would
+contradict Theorem~\ref{thm:strong}. Working with computable arrays
+also respects the convention on function parameters preceding
+\cite[Definition~2.10]{hierarchy}.
+
+\subsection{Mandatory rows and certificates}\label{sec:traces}
+
+Suppose that an assignment \(x\mapsto Y_x\) and programs \(U,V\)
+satisfy both conditions in Theorem~\ref{thm:strong}. Fix \(x\in\D\). We will
+often run \(U\) on several different source selectors and feed the
+resulting labels to a single run of \(V\). This is legitimate because
+each label belongs to \(Y_x\), even if the source selectors disagree
+with one another. We need only respect the lower bounds on labels and
+answer repeated queries consistently.
+
+\paragraph{Forward computations.}
+
+A \emph{syntactic trace} for \(k\) is a finite halting computation
+of \(U\) at some output position \(j\), with output \(k\ge j\).
+The answers to array queries must agree with \(x\). An answer
+\((a,c)\) at source selector position \(i\) must satisfy \(a\ge i\),
+and repeated queries must have consistent answers. We impose no requirement that
+these replies satisfy \(T_x(a,c)\). The \emph{support} \(\supp(\tau)\) of such a
+trace \(\tau\) is the set of row numbers \(a\) in its selector answers.
+A direct query to \(x(a,i,t)\) does not put \(a\) into the support.
+
+Call a trace \emph{genuine} if every cutoff in its answers is valid.
+Let \(L_x\) be the set of labels having a genuine trace. By extension
+of finite assignments, \(L_x\subseteq Y_x\). Moreover \(L_x\) is infinite,
+since it contains the range of \(U(x,g)\) for any source selector \(g\).
+
+\begin{definition}
+For \(k\in L_x\), the set of \emph{mandatory rows} of \(k\) is
+\[
+ W_x(k)=\bigcap\{\supp(\tau):\tau\text{ is a syntactic trace for } k\}.
+\]
+\end{definition}
+
+The intersection is finite because \(k\) has at least one genuine
+trace. It may be empty. The point of including traces with invalid
+cutoffs is that we can often make them genuine by changing the array
+away from a single row. We will do this twice below.
+
+The construction will need finite evidence that no row above \(n\)
+is mandatory. A single trace reduces this to finitely many omissions.
+
+\begin{lemma}\label{lem:finite}
+For \(k\in L_x\), the inclusion \(W_x(k)\subseteq[0,n]\) holds
+if and only if there is a nonempty finite family of syntactic traces
+for \(k\) whose supports have intersection contained in \([0,n]\).
+\end{lemma}
+\begin{proof}
+Start with any one trace. For each row greater than \(n\) in its
+support, choose a trace omitting that row. The inclusion guarantees
+that all these choices are possible. The reverse implication follows
+by taking the intersection over all traces.
+\end{proof}
+
+\paragraph{Reverse computations.}
+A certificate at row \(n\) singles out one label \(k\) in a
+computation of \(V\). Every other label read has a forward trace
+that avoids \(n\). This condition can be witnessed by finite data.
+\begin{definition}\label{def:certificate}
+Write \(C_x(k,n)\) if there is a certificate consisting of the following
+finite data.
+\begin{enumerate}
+\item A halting trace of \(V\) at a demand \(d\), reading label \(k\)
+and returning \((n,b)\) with \(n\ge d\). Array replies agree with
+\(x\), each label is at least its query position, and repeated queries
+receive consistent replies.
+\item For each distinct label \(\ell\ne k\) read in that trace, a
+syntactic forward trace for \(\ell\) omitting row \(n\) from its support.
+\end{enumerate}
+We call \(b\) the cutoff of this certificate.
+\end{definition}
+
+Given the transcripts, we can check a certificate by finite replay.
+We need no information about membership in \(Y_x\) or the validity of
+the auxiliary cutoffs.
+
+\begin{lemma}[Soundness]\label{lem:sound}
+If \(k\in L_x\), then every certificate for \(C_x(k,n)\) with
+cutoff \(b\) satisfies \(T_x(n,b)\).
+\end{lemma}
+\begin{proof}
+Choose one genuine trace for \(k\). Take a time \(s\) larger than
+every time coordinate queried in that trace and in the certificate.
+Construct \(z\) by leaving row \(n\) unchanged and setting
+\(z(a,i,t)=1\) whenever \(a\ne n\) and \(t>s\), preserving all other
+bits. Then \(z\) is computable and has at most one hole in total.
+In particular, \(z\in\D\).
+
+The genuine trace for \(k\) remains genuine since we have only added
+positive bits. All auxiliary traces become genuine since they omit
+row \(n\). The replies of each trace extend separately to a source selector on
+\(z\). Hence all labels in the reverse trace belong to \(Y_z\).
+Complete its replies to a target selector on \(z\). The computation
+of \(V\) has exactly the same answers to all its queries, so it still
+returns \((n,b)\). This gives \(T_z(n,b)\), and row \(n\) is unchanged.
+\end{proof}
+
+If every label read has a trace omitting \(n\), the same argument
+allows us to introduce a new hole in row \(n\).
+
+\begin{lemma}[Origin of a selected row]\label{lem:origin}
+Let \(h\) be a target selector with range contained in \(L_x\).
+Suppose \(V(x,h)(d)=(n,b)\). At least one label \(k\) read in this
+computation satisfies \(n\in W_x(k)\). If exactly one distinct label
+has this property, then \(C_x(k,n)\) holds for that label.
+\end{lemma}
+\begin{proof}
+Suppose the first assertion fails. For each distinct label read, choose
+a syntactic trace omitting \(n\). Pick \(i\ge b\)
+such that no array query in any chosen trace or in the reverse
+computation touches \((n,i,t)\) for any \(t\). Set the entire subrow
+\((n,i,\cdot)\) to zero. In all other subrows put ones after the
+last time queried, keeping earlier bits unchanged.
+
+The resulting computable array has exactly one hole. All chosen
+traces are genuine there. As in Lemma~\ref{lem:sound}, the reverse
+computation can be replayed on a legal selector. Its cutoff \(b\)
+is invalid because \(i\ge b\). This argument also covers a computation
+that reads no labels. For the second assertion, the original reverse
+trace and a trace omitting \(n\) for each other label give the required
+certificate.
+\end{proof}
+
+\begin{corollary}\label{cor:bounded}
+For every \(x\in\D\) and \(n\in\N\), the set
+\begin{equation}\label{eq:bounded}
+             \{k\in L_x:W_x(k)\subseteq[0,n]\}
+\end{equation}
+is finite.
+\end{corollary}
+\begin{proof}
+An infinite subset of \(\N\) is unbounded, so if the displayed set
+were infinite we could choose a target selector entirely from it.
+Applying Lemma~\ref{lem:origin} at demand \(n+1\) gives a contradiction.
+\end{proof}
+
+\subsection{Certificates at maximal mandatory rows}\label{sec:selection}
+
+Fix \(x\in\D\). We seek a finite set \(H\) of rows and distinct labels
+\(k_t\in L_x\) for \(t\notin H\) such that
+\[
+                       W_x(k_t)\setminus H=\{t\}.
+\]
+If the reverse transformation uses only these labels and returns
+a row outside \(H\), exactly one label can require that row.
+
+\begin{lemma}\label{lem:hit}
+Every infinite set \(R\subseteq\N\) contains a nonempty set \(W_x(k)\)
+for some \(k\in L_x\).
+\end{lemma}
+\begin{proof}
+Since every row admits a cutoff, we can choose a source selector
+\(g\) whose replies use only rows in \(R\). Each label \(k\) in the
+range of \(h=U(x,g)\) has a genuine trace supported in \(R\), so
+\(W_x(k)\subseteq R\). Run \(V(x,h)\) at demand zero.
+Lemma~\ref{lem:origin} puts the returned row in \(W_x(k)\) for at
+least one of the labels read.
+\end{proof}
+
+\begin{proposition}\label{prop:top}
+For every \(x\in\D\) there are arbitrarily large \(n\) for which
+some \(k\in L_x\) satisfies
+\[
+                   n=\max W_x(k) \qquad\text{and}\qquad C_x(k,n).
+\]
+\end{proposition}
+\begin{proof}
+We seek a maximal set \(H\) containing no nonempty \(W_x(k)\)
+with \(k\in L_x\). Start with \(H=\varnothing\) and consider the
+natural numbers in order. Adjoin \(t\) to \(H\) unless doing so
+would complete one of these sets. This choice need not be effective.
+
+If \(H\) were infinite, Lemma~\ref{lem:hit} would give a nonempty
+\(W_x(k)\subseteq H\). Since \(W_x(k)\) is finite, we would have
+violated the rule when we kept its last element. Hence \(H\) is
+finite. For each \(t\notin H\), the set \(W_x(k_t)\) that
+prevented us from adjoining \(t\) satisfies
+\[
+                       t\in W_x(k_t)\subseteq H\cup\{t\}.
+\]
+In particular, distinct rejected numbers give distinct labels.
+
+Choose \(d\) larger than every element of \(H\). Use only labels
+\(k_t\) with \(t\ge d\) to form a target selector \(h\). This is
+possible because these labels form an infinite subset of \(Y_x\).
+Write \(V(x,h)(d)=(n,b)\). By Lemma~\ref{lem:origin}, some label
+\(k_t\) read in this computation satisfies \(n\in W_x(k_t)\).
+Since \(n\ge d\), the only possibility is \(t=n\). Hence \(n\)
+is the largest element of \(W_x(k_n)\), and no other distinct label
+read can require \(n\). The second part of
+Lemma~\ref{lem:origin} gives \(C_x(k_n,n)\). We were free to take
+\(d\) arbitrarily large.
+\end{proof}
+
+\subsection{The movable-marker construction}\label{sec:construction}
+
+We construct a computable instance contradicting
+Proposition~\ref{prop:top}. We use Lemma~\ref{lem:finite} to witness
+the absence of mandatory rows above \(n\). We do not need to decide
+whether \(n\) itself is mandatory.
+
+\begin{lemma}\label{lem:diagonal}
+There exists a computable array \(x\) with exactly one hole in each row
+such that for every \(k,n\),
+\begin{equation}\label{eq:escape}
+ k\in L_x\ \text{ and }\ C_x(k,n)
+ \quad\Longrightarrow\quad
+ \exists m>n\ (m\in W_x(k)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each pair \((n,k)\), we look for evidence that
+\eqref{eq:escape} fails. If we find a certificate with cutoff \(b\),
+we would like to put a hole above \(b\) in row \(n\). By
+Lemma~\ref{lem:sound}, this will defeat the certificate provided
+\(k\) has a genuine trace in the final array.
+
+The difficulty is that we may wait forever for evidence that a
+trace is genuine. We therefore check its cutoffs only on rows below
+\(n\), using our current guesses for the holes there. On rows \(n\)
+and above we provisionally accept every cutoff. Each time we act
+for \(n\) we move the prospective holes
+in \emph{all} those rows. If we act infinitely often for \(n\),
+those rows will end up with no holes at all.
+
+\paragraph{Construction.}
+Fix computable codings of finite traces and finite lists of traces.
+Each initialized row \(a\) has a marker \(p_a\). Keep a list of pairs
+\((n,k)\) already processed, initially empty.
+
+At stage \(s\), initialize row \(s\) with \(p_s=s+1\). Using the current
+markers, define the entire time slice by
+\begin{equation}\label{eq:bits}
+ x(a,i,s)=1
+ \quad\Longleftrightarrow\quad
+ a\le s,\quad i\le s,\quad i\ne p_a .
+\end{equation}
+For \(a>s\) the value is zero without consulting a marker. No bit
+already defined will be changed.
+
+In order of increasing code, inspect all finite records of code at most
+\(s\) of the following form. A record specifies \(n\le s\), a label \(k\),
+and the three items below. Every array query must have time coordinate
+at most \(s\) and agree with the bits already defined.
+\begin{enumerate}
+\item A syntactic trace for \(k\) satisfying the provisional test
+\[
+              a<n\ \Longrightarrow\ c>p_a
+\]
+for each of its selector replies \((a,c)\). No cutoff test is imposed
+on replies with \(a\ge n\).
+\item A certificate for \(C_x(k,n)\) with some cutoff \(b\), checked
+as in Definition~\ref{def:certificate}.
+\item A nonempty finite family of syntactic traces for \(k\) whose
+supports have intersection contained in \([0,n]\).
+\end{enumerate}
+Whenever a record passes these tests and \((n,k)\) has not yet been
+processed, mark the pair as processed and update the markers by
+\begin{align}
+ p_n &\gets 1+\max\{p_n,s,b\}, \label{eq:move}\\
+ p_a &\gets 1+\max\{p_a,s\} \qquad(n<a\le s).\notag
+\end{align}
+We call this an \emph{action of row \(n\)}. Use the updated markers
+for subsequent tests at this stage. A pair is processed at most once,
+even if an action of a lower row later moves its marker.
+
+Each stage is finite. In particular, checking a transcript never
+requires waiting for an unspecified computation to halt. To compute
+\(x(a,i,t)\) it suffices to simulate the construction through the writing
+of the slice at stage \(t\). Thus the array is computable independently
+of the eventual behavior of the markers.
+
+\paragraph{Finite injury.}
+A newly placed marker is larger than the current stage. Its subrow
+has therefore never received a one. If a marker stabilizes, its final
+position is the unique hole of that row. If it moves infinitely often,
+each fixed position eventually lies below the marker and receives a
+one, so the row has no holes.
+
+Suppose some row acts infinitely often, and let \(n\) be the least
+such row. Each marker below \(n\) stabilizes, since \(p_a\) can only
+be moved by actions of rows at most \(a\). Every marker at or above
+\(n\), once initialized, moves infinitely often by \eqref{eq:move}.
+The final array then belongs to the second class defining \(\D\).
+Its holes are precisely the stabilized markers below \(n\).
+
+After all lower markers have stabilized, the provisional test at
+row \(n\) is exact for this final array. Thus each subsequent action
+of row \(n\) gives a genuine trace for \(k\) by the first item. The
+third item still witnesses \(W_x(k)\subseteq[0,n]\), since no array
+bit read in a trace has changed. These actions use distinct labels
+\(k\), contradicting Corollary~\ref{cor:bounded}.
+
+\paragraph{Verification.}
+Every row acts finitely often. Each marker consequently stabilizes,
+so \(x\) belongs to the first class defining \(\D\). If
+\eqref{eq:escape} fails for \(n,k\), choose a genuine trace for \(k\),
+a certificate for \(C_x(k,n)\), and the family given by
+Lemma~\ref{lem:finite}. Once the lower markers have stabilized and
+the stage exceeds \(n\), the code of the record, and all its query
+times, the three items pass the tests. Thus the pair is processed
+at or before that stage.
+
+The certificate used when the pair was processed may have been a
+different one. Denote its cutoff by \(b_*\). Its finite computations
+still agree with the final array. Since \(k\in L_x\) by the assumed
+failure of \eqref{eq:escape}, Lemma~\ref{lem:sound} gives \(T_x(n,b_*)\).
+But \eqref{eq:move} placed \(p_n\) strictly above \(b_*\), and later
+moves only increased it. This contradicts the final hole in row \(n\).
+Thus even if the trace that prompted the action ceases to be
+genuine, any genuine trace for the same label suffices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strong}]
+Apply Proposition~\ref{prop:top} to the array of
+Lemma~\ref{lem:diagonal}. It gives a certificate for a label \(k\in L_x\)
+at \(n=\max W_x(k)\). By \eqref{eq:escape}, the same set \(W_x(k)\)
+contains a row larger than \(n\), a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:easy} gives the forward reduction. A reverse
+reduction would yield the assignment and the two programs excluded
+by Theorem~\ref{thm:strong}, as observed in Subsection~\ref{sec:model}.
+\end{proof}
+
+\subsection{Continuity and the one-hole restriction}\label{sec:scope}
+
+Give spaces of arrays
+and selectors their usual product topologies, with discrete coordinates.
+
+\begin{corollary}\label{cor:continuous}
+Drop the computability restriction on the arrays defining \(\D\).
+Even for an arbitrary assignment of infinite sets \(Y_x\), there are
+no two transformations as in Theorem~\ref{thm:strong} that are continuous
+on their respective domains of legal inputs.
+\end{corollary}
+\begin{proof}
+The proof of Theorem~\ref{thm:strong} relativizes to any fixed oracle
+\(A\). Use \(A\)-computable arrays in the two classes and allow both
+programs to query \(A\). Finite replay preserves answers from \(A\),
+the local changes preserve \(A\)-computability, and the construction
+of Subsection~\ref{sec:construction} is computable in \(A\).
+
+Now suppose that continuous transformations exist. For each transformation
+and each output coordinate, code all pairs consisting of a basic
+cylinder and a value such that the cylinder meets the legal domain
+and the coordinate is constant with that value on the intersection.
+These countably many data can be coded into one oracle \(A\). On a
+legal input, search for a coded cylinder containing it. Membership in
+each basic cylinder is decided by finitely many queries. Continuity
+guarantees termination and the recorded value is correct. Restricting
+to \(A\)-computable arrays now contradicts the relativized theorem.
+\end{proof}
+
+
+\paragraph{Exactly one hole per row.}
+
+Although the final diagonal array has one hole per row, it is essential
+that the same transformations also work on arrays of the second class.
+To see the distinction, consider only the first class. Fix a computable
+pairing bijection \(\langle n,i\rangle\ge n\). Put
+\[
+ y(\langle n,i\rangle,t)=1
+ \quad\Longleftrightarrow\quad
+                 \forall u\le t\ x(n,i,u)=0 .
+\]
+The only successful label for row \(n\) is the code of its unique
+hole. To find a label above a given lower bound \(d\), ask the
+source selector for \((n,b)\) with \(n\ge d\). Start with the
+candidates \(i<b\), crossing off \(i\) as soon as a positive bit
+appears in \(x(n,i,\cdot)\). Eventually only the hole remains. Its
+code is at least \(n\), as required. Conversely, an unbounded set
+of successful labels has unbounded first components. Once we see
+a label \(\langle n,i\rangle\) with \(n\) large enough, we can
+return \((n,i+1)\).
+
+With
+the promise of exactly one hole, we know when to stop crossing off
+candidates. If the row may be full, the last candidate might still
+appear in the enumeration. Theorem~\ref{thm:strong} shows that on
+\(\D\) no other coding can circumvent this difficulty.
+
+
+
+
+\section{The di-many-one classes}
+\label{sec:double}
+
+For a pattern \(P\), let \(P^{\mathrm d}\) be obtained by exchanging
+\(\mathsf E\) with \(\mathsf A\) and \(\mathsf I\) with \(\mathsf F\).
+An equivalence under di-many-one reducibility entails ordinary many-one
+equivalences for the original patterns and for their duals. This follows
+from the definition, which requires the same instance map for the
+reductions between the formulas and between their dual formulas
+\cite[Definitions~2.19--2.20]{hierarchy}.
+
+\begin{lemma}\label{lem:ieae-aeae}
+\(\mathsf{IEAE}\) and \(\mathsf{AEAE}\) are many-one equivalent.
+\end{lemma}
+
+\begin{proof}
+For \(\mathsf{IEAE}\leqm\mathsf{AEAE}\), expand the leading \(\mathsf I\)
+to \(\mathsf{AE}\) and merge the consecutive existential quantifiers.
+For the reverse reduction, write row \(n\) of the \(\mathsf{AEAE}\)
+instance as the requirement
+\(\exists a\,\forall i\,\exists t\, [x(n,a,i,t)=1]\).
+Row \(k\) of the target asks for a tuple \((a_0,\ldots,a_k)\) with
+\[
+ \forall(n,i)\ \exists t\
+ \bigl[n>k\ \lor\ x(n,a_n,i,t)=1\bigr],
+\]
+where for \(n>k\) the matrix is set to \(1\) without using \(a_n\).
+A tuple of the wrong length is rejected. A source witness supplies
+the tuple from its first \(k+1\) choices, and the remaining existential
+answers can be found by search. Conversely, use the tuple from a target
+row \(k\ge n\) to recover the choice for old row \(n\). The same
+construction verifies truth preservation. This is the finite
+conjunction construction of \cite[Proposition~4.4]{hierarchy}
+with one additional existential quantifier inside the row.
+\end{proof}
+
+\begin{theorem}\label{thm:double-four}
+At the fourth level, there are exactly seventeen di-many-one
+equivalence classes on each side of the arithmetical hierarchy.
+\end{theorem}
+
+\begin{proof}
+By \cite[Theorem~4.2(3)--(5) and Lemma~2.23]{hierarchy}, adjoining a
+common prefix to \(\mathsf{IA}\equiv_m\mathsf{IF}\) and to
+\(\mathsf{AEA}\equiv_m\mathsf{IEA}\) yields the following four pairs of
+ordinary many-one equivalents. The right column gives their duals
+up to ordinary many-one equivalence:
+\[
+\begin{array}{c|c}
+\text{Equivalent patterns} & \text{Dual patterns}\\ \hline
+\mathsf{EIA},\mathsf{EIF} & \mathsf{AFE},\mathsf{AFI}\\
+\mathsf{FIA},\mathsf{FIF} & \mathsf{IFE},\mathsf{IFI}\\
+\mathsf{EAEA},\mathsf{EIEA} & \mathsf{AEAE},\mathsf{AFI}\\
+\mathsf{FAEA},\mathsf{FIEA} & \mathsf{AEAE},\mathsf{IFI}
+\end{array}
+\]
+In the third row the second raw dual is \(\mathsf{AFAE}\), and in the
+fourth row it is \(\mathsf{IFAE}\). These are equivalent to
+\(\mathsf{AFI}\) and \(\mathsf{IFI}\) by
+\(\mathsf{FAE}\equiv_m\mathsf{FI}\) and prefixing.
+The first raw dual in the fourth row is \(\mathsf{IEAE}\),
+handled by Lemma~\ref{lem:ieae-aeae}.
+
+Each pair in the right column consists of inequivalent patterns by
+Corollary~\ref{cor:pi-fourteen}. Thus each pair on the left occupies
+two different di-many-one classes. The four rows belong to four
+different \(\Sigma^0_4\) many-one classes by the \(\Sigma^0_4\)
+separations, so they provide four distinct splits of the thirteen
+many-one classes. This gives a lower bound of seventeen.
+The finite cover gives the matching upper bound. Dualization is an
+involution preserving di-many-one equivalence and interchanging
+\(\Sigma^0_4\) and \(\Pi^0_4\), so the other side has the same count.
+\end{proof}
+
+
+\section*{Verification and scope}
+The finite classification can be reproduced with
+\href{https://github.com/bujue81-commits/OPL-2026-QP4/tree/4760261/outputs}{the accompanying code}
+at commit \texttt{4760261}. Running \texttt{python outputs/pattern\_search.py --check}
+checks the stored paths against the enumerated rule graphs.
+The appendix uses the \texttt{terminal} graph, which already gives
+all three upper bounds. The additional delayed-positive rule of
+Section~2 gives the same partition. None of the nonreductions is
+inferred from absence of a path.
+
+The Lean~4.19.0 files \texttt{QuantifierPatterns.lean} and
+\texttt{SparseSeparation.lean} verify parts of the argument, including
+finite syntax calculations and a selector version of the separation
+in Section~5. The theorem \texttt{ife\_not\_le\_ii} rules out locally determined
+transformations on the subdomain where every row has a cutoff.
+The formal proof uses a sparse sequence of rows in place of the
+finite maximal set of Subsection~\ref{sec:selection}. It also uses
+classical choice for a semantic test. The effective test by finite
+transcripts in Subsection~\ref{sec:construction}, needed for the
+computable-input theorem, is proved here on paper. The development
+also verifies the selector maps in Proposition~\ref{prop:easy}. The full classification is a paper proof.
+
+\paragraph{Disclosure of AI assistance.}
+OpenAI Codex was used extensively in developing the proof, exploring
+and checking proposed arguments, writing the Lean formalization, and
+drafting and editing the manuscript.
+
+\clearpage
+\appendix
+\section{Lookup table for compressed words}
+Read the last column as the complete list of words \(P\) in the row.
+Columns one and two give their ordinary and di-many-one representatives.
+For a universal-side word \(Q\), look up \(P=Q^d\) in the last column
+and read the ordinary representative of \(Q\) in column three.
+Thus one table covers all 61 words on each side.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lll p{.60\linewidth}@{}}
+\hline
+\(P\) (m) & \(P\) (dm) & \(P^d\) (m) & Words \(P\)\\\hline
+\textsf{FF} & \textsf{FF} & \textsf{II} & \raggedright\textsf{FF}\tabularnewline
+\textsf{EAF} & \textsf{EAF} & \textsf{AEI} & \raggedright\textsf{EAF, EFAF, EFF}\tabularnewline
+\textsf{EIA} & \textsf{EIA} & \textsf{AFE} & \raggedright\textsf{EIA}\tabularnewline
+\textsf{EIA} & \textsf{EIF} & \textsf{AFI} & \raggedright\textsf{EIF}\tabularnewline
+\textsf{FAF} & \textsf{FAF} & \textsf{AEI} & \raggedright\textsf{FAF}\tabularnewline
+\textsf{FEA} & \textsf{FEA} & \textsf{II} & \raggedright\textsf{FEA, FEF, FEFA}\tabularnewline
+\textsf{FFA} & \textsf{FFA} & \textsf{II} & \raggedright\textsf{FFA}\tabularnewline
+\textsf{FIA} & \textsf{FIA} & \textsf{IFE} & \raggedright\textsf{FIA}\tabularnewline
+\textsf{FIA} & \textsf{FIF} & \textsf{IFI} & \raggedright\textsf{FIF}\tabularnewline
+\textsf{EAEA} & \textsf{EAEA} & \textsf{AEI} & \raggedright\textsf{EAEA, EAEF, EAEFA, EAIA, EAIEA, EAIEF, EAIEFA, EAIF, EAIFA, EFAEA, EFAEF, EFAEFA, EFAIA, EFAIEA, EFAIEF, EFAIEFA, EFAIF, EFAIFA, EFEA, EFEF, EFEFA, EFIA, EFIEA, EFIEF, EFIEFA, EFIF, EFIFA}\tabularnewline
+\textsf{EAEA} & \textsf{EIEA} & \textsf{AFI} & \raggedright\textsf{EIEA, EIEF, EIEFA}\tabularnewline
+\textsf{EAFA} & \textsf{EAFA} & \textsf{AEI} & \raggedright\textsf{EAFA, EFAFA, EFFA}\tabularnewline
+\textsf{EIFA} & \textsf{EIFA} & \textsf{AFI} & \raggedright\textsf{EIFA}\tabularnewline
+\textsf{FAEA} & \textsf{FAEA} & \textsf{AEI} & \raggedright\textsf{FAEA, FAEF, FAEFA, FAIA, FAIEA, FAIEF, FAIEFA, FAIF, FAIFA}\tabularnewline
+\textsf{FAEA} & \textsf{FIEA} & \textsf{IFI} & \raggedright\textsf{FIEA, FIEF, FIEFA}\tabularnewline
+\textsf{FAFA} & \textsf{FAFA} & \textsf{AEI} & \raggedright\textsf{FAFA}\tabularnewline
+\textsf{FIFA} & \textsf{FIFA} & \textsf{IFI} & \raggedright\textsf{FIFA}\tabularnewline
+\hline
+\end{tabular}
+\end{center}
+
+\begingroup
+\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{problems}
+G.~Barmpalias, S.~Gao, J.~He, T.~Kihara, A.~Nies, T.~Slaman,
+C.-M.~Tran, D.~Turetsky, P.~Welch, L.~Yu, and H.~Zhang.
+\newblock Open problems in mathematical logic.
+\newblock \href{https://arxiv.org/abs/2608.26628v2}{arXiv:2608.26628v2}, 2026.
+
+\bibitem{realizability}
+T.~Kihara.
+\newblock Many-one reducibility with realizability.
+\newblock \href{https://arxiv.org/abs/2403.16027v2}{arXiv:2403.16027v2}, 2024.
+
+\bibitem{hierarchy}
+T.~Kihara.
+\newblock The arithmetical hierarchy: a realizability-theoretic perspective.
+\newblock \href{https://arxiv.org/abs/2410.15795v1}{arXiv:2410.15795v1}, 2024.
+
+\bibitem{lean}
+\emph{OPL-2026-QP4}, companion Lean formalization,
+\texttt{SparseSeparation.lean}, Lean~4.19.0, commit \texttt{4760261}.
+\newblock \href{https://github.com/bujue81-commits/OPL-2026-QP4/blob/4760261/outputs/SparseSeparation.lean}{GitHub: bujue81-commits/OPL-2026-QP4}.
+\bibitem{related}
+G.~Glowacki, T.~Kihara and K.~Takayanagi.
+The fourth level of the realizability-theoretic arithmetical hierarchy.
+Listed as in preparation in
+\href{https://www.math.mi.i.nagoya-u.ac.jp/~kihara/paper.html}{Kihara's publication list}.
+\end{thebibliography}
+\endgroup
+\end{document}

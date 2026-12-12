@@ -1,5 +1,7 @@
 # T104 形式化与文献记号
 
+本文记录 T104 阶段的结果。后续三个计数的证明、局部见证模型和剩余语义条件见[第四层分类的 Lean 验证](verification.md)。
+
 [Lean 源码](SparseSeparation.lean) · [中文证明](pi4_final_separation.md) · [独立复核](independent_audit.md#t104-的完整分离与类数)
 
 ## 文献约定

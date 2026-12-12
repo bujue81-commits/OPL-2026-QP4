@@ -1,0 +1,14 @@
+Title
+The realizability-theoretic classification of fourth-level quantifier patterns
+
+Authors
+Chenchen Liu
+
+Abstract
+We classify fourth-level quantifier patterns under Kihara's realizability-theoretic many-one reductions. There are 13 many-one degrees on the $\Sigma^0_4$ side and 6 on the $\Pi^0_4$ side. Requiring the same instance map to work for the dual formulas splits four of the 13 degrees in two, giving 17 di-many-one degrees. We give representatives and a lookup table for both sides. A central separation concerns the information needed to bound the exceptions in a cofinite set. Its proof combines a finite maximality argument with a movable-marker construction.
+
+Suggested primary category
+math.LO
+
+Comments
+22 pages. Includes an appendix of representatives and links to partial Lean formalizations.
